@@ -13,26 +13,21 @@ const MIN_COLS = 8;
 const MAX_COLS = 28;
 const MIN_ROWS = 6;
 const MAX_ROWS = 20;
-const UPSCALE = 4;
-
 const DAMPING = 0.88;
 const DROP_RADIUS_PX = 110;
 const DROP_STRENGTH = 16;
 const GRADIENT_GAIN = 4;
 const MAX_CHANNEL_OFFSET = 28;
 const DISPLACEMENT_SCALE = 72;
-const MIN_DROP_DISTANCE_PX = 36;
+const MIN_DROP_DISTANCE_PX = 4;
+const CURSOR_WINDOW = 360;
 
 // Upload the displacement image at a low rate. Pointer moves only stamp the
 // simulation; the SVG filter is invalidated when this interval elapses.
-const UPLOAD_INTERVAL_MS = 50;
+const UPLOAD_INTERVAL_MS = 180;
 const FLAT_OFFSET = 1.4;
 const FLAT_UPLOADS = 3;
 const MAX_STEPS = 150;
-
-const MAX_TARGET_WIDTH = 1280;
-const MAX_TARGET_HEIGHT = 280;
-const MAX_TARGET_AREA = 220000;
 
 const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
@@ -147,73 +142,40 @@ function blur5(src, tmp, dst, cols, rows) {
   }
 }
 
-function renderDisplacement(grid, imageData) {
-  const { cols, rows, curr, blur, tmp, smooth } = grid;
-  blur5(curr, tmp, smooth, cols, rows);
-  blur5(smooth, tmp, blur, cols, rows);
-  blur5(blur, tmp, smooth, cols, rows);
-  blur5(smooth, tmp, blur, cols, rows);
-
-  const data = imageData.data;
-  let maxOffset = 0;
-  const edge = 1.25;
-
-  for (let y = 0; y < rows; y += 1) {
-    const row = y * cols;
-    const yFade = Math.min(1, y / edge, (rows - 1 - y) / edge);
-    for (let x = 0; x < cols; x += 1) {
-      const i = row + x;
-      const xFade = Math.min(1, x / edge, (cols - 1 - x) / edge);
-      const fade = xFade * yFade;
-      let dx = 0;
-      let dy = 0;
-      if (x > 0 && x < cols - 1) dx = blur[i - 1] - blur[i + 1];
-      if (y > 0 && y < rows - 1) dy = blur[i - cols] - blur[i + cols];
-      let ox = dx * GRADIENT_GAIN * fade;
-      let oy = dy * GRADIENT_GAIN * fade;
-      if (ox > MAX_CHANNEL_OFFSET) ox = MAX_CHANNEL_OFFSET;
-      else if (ox < -MAX_CHANNEL_OFFSET) ox = -MAX_CHANNEL_OFFSET;
-      if (oy > MAX_CHANNEL_OFFSET) oy = MAX_CHANNEL_OFFSET;
-      else if (oy < -MAX_CHANNEL_OFFSET) oy = -MAX_CHANNEL_OFFSET;
-      const ax = ox < 0 ? -ox : ox;
-      const ay = oy < 0 ? -oy : oy;
-      if (ax > maxOffset) maxOffset = ax;
-      if (ay > maxOffset) maxOffset = ay;
-      const p = i * 4;
-      data[p] = clampByte(128 + ox);
-      data[p + 1] = clampByte(128 + oy);
-      data[p + 2] = 128;
-      data[p + 3] = 255;
-    }
-  }
-
-  return maxOffset;
+function isFilterBox(display) {
+  return display === 'block'
+    || display === 'flex'
+    || display === 'grid'
+    || display === 'inline-block'
+    || display === 'inline-flex'
+    || display === 'inline-grid'
+    || display === 'flow-root'
+    || display === 'table'
+    || display === 'list-item';
 }
 
 function pickTarget(host, x, y) {
   let node = document.elementFromPoint(x, y);
   if (!node || !host.contains(node)) return null;
+  if (node.nodeType !== 1) node = node.parentElement;
 
-  let chosen = null;
-  let chosenArea = 0;
   while (node && node !== host) {
-    if (node.matches('section, footer, main')) break;
-    const rect = node.getBoundingClientRect();
-    const area = rect.width * rect.height;
-    if (
-      rect.width >= 96
-      && rect.height >= 32
-      && rect.width <= MAX_TARGET_WIDTH
-      && rect.height <= MAX_TARGET_HEIGHT
-      && area <= MAX_TARGET_AREA
-      && area > chosenArea
-    ) {
-      chosen = node;
-      chosenArea = area;
+    if (node.matches('section, footer, main')) return null;
+    if (node.matches('.hero-bg, .services-hero-overlay')) {
+      node = node.parentElement;
+      continue;
     }
+    // Layout shells that hold both the headline and the photo. The pointer is
+    // not on either child, or we would already have stopped there.
+    if (node.querySelector('h1') && node.querySelector('img')) {
+      node = node.parentElement;
+      continue;
+    }
+    const display = window.getComputedStyle(node).display;
+    if (isFilterBox(display)) return node;
     node = node.parentElement;
   }
-  return chosen;
+  return null;
 }
 
 function isPinned(host, el) {
@@ -231,23 +193,70 @@ function isPinned(host, el) {
  * column — never a full-page section). A blurred, upscaled displacement map
  * lenses that block. The SVG filter is removed when the water is flat.
  */
+function renderWindow(grid, imageData, win, elW, elH) {
+  const { cols, rows, curr, blur, tmp, smooth } = grid;
+  blur5(curr, tmp, smooth, cols, rows);
+  blur5(smooth, tmp, blur, cols, rows);
+  blur5(blur, tmp, smooth, cols, rows);
+  blur5(smooth, tmp, blur, cols, rows);
+
+  const data = imageData.data;
+  const cellW = elW / cols;
+  const cellH = elH / rows;
+  let maxOffset = 0;
+
+  for (let y = 0; y < rows; y += 1) {
+    const row = y * cols;
+    const cy = (y + 0.5) * cellH;
+    for (let x = 0; x < cols; x += 1) {
+      const i = row + x;
+      const cx = (x + 0.5) * cellW;
+      const insideX = cx >= win.x && cx <= win.x + win.w;
+      const insideY = cy >= win.y && cy <= win.y + win.h;
+      let ox = 0;
+      let oy = 0;
+      if (insideX && insideY && x > 0 && x < cols - 1 && y > 0 && y < rows - 1) {
+        const dx = blur[i - 1] - blur[i + 1];
+        const dy = blur[i - cols] - blur[i + cols];
+        const edgeX = Math.min(cx - win.x, win.x + win.w - cx) / Math.max(1, win.w * 0.18);
+        const edgeY = Math.min(cy - win.y, win.y + win.h - cy) / Math.max(1, win.h * 0.18);
+        const fade = Math.min(1, edgeX, edgeY);
+        ox = dx * GRADIENT_GAIN * fade;
+        oy = dy * GRADIENT_GAIN * fade;
+        if (ox > MAX_CHANNEL_OFFSET) ox = MAX_CHANNEL_OFFSET;
+        else if (ox < -MAX_CHANNEL_OFFSET) ox = -MAX_CHANNEL_OFFSET;
+        if (oy > MAX_CHANNEL_OFFSET) oy = MAX_CHANNEL_OFFSET;
+        else if (oy < -MAX_CHANNEL_OFFSET) oy = -MAX_CHANNEL_OFFSET;
+      }
+      const ax = ox < 0 ? -ox : ox;
+      const ay = oy < 0 ? -oy : oy;
+      if (ax > maxOffset) maxOffset = ax;
+      if (ay > maxOffset) maxOffset = ay;
+      const p = i * 4;
+      data[p] = clampByte(128 + ox);
+      data[p + 1] = clampByte(128 + oy);
+      data[p + 2] = 128;
+      data[p + 3] = 255;
+    }
+  }
+
+  return maxOffset;
+}
+
 function startWaterRipple(host, svg) {
   const filter = svg.querySelector('filter');
   const feImage = svg.querySelector('feImage');
   const displacement = svg.querySelector('feDisplacementMap');
-  if (!filter || !feImage || !displacement) return function noop() {};
+  const composite = svg.querySelector('feComposite');
+  if (!filter || !feImage || !displacement || !composite) return function noop() {};
 
-  const small = document.createElement('canvas');
-  const smallCtx = small.getContext('2d', { willReadFrequently: true });
-  const big = document.createElement('canvas');
-  const bigCtx = big.getContext('2d');
-  if (!smallCtx || !bigCtx) return function noop() {};
-  bigCtx.imageSmoothingEnabled = true;
-  bigCtx.imageSmoothingQuality = 'high';
+  const mapCanvas = document.createElement('canvas');
+  const mapCtx = mapCanvas.getContext('2d', { willReadFrequently: true });
+  if (!mapCtx) return function noop() {};
+  let windowImage = null;
 
   let activeEl = null;
   let grid = null;
-  let imageData = null;
   let rafId = 0;
   let steps = 0;
   let flatUploads = 0;
@@ -256,20 +265,26 @@ function startWaterRipple(host, svg) {
   let lastUpload = 0;
   let dirty = false;
   let running = true;
+  let cursorX = 0;
+  let cursorY = 0;
+  let hotEl = null;
+  let hotRect = null;
 
-  function syncCanvases() {
-    const { cols, rows } = grid;
-    if (small.width !== cols || small.height !== rows) {
-      small.width = cols;
-      small.height = rows;
-      imageData = smallCtx.createImageData(cols, rows);
+  function targetAt(x, y) {
+    if (
+      hotEl
+      && hotRect
+      && x >= hotRect.left
+      && x <= hotRect.right
+      && y >= hotRect.top
+      && y <= hotRect.bottom
+    ) {
+      return hotEl;
     }
-    const upW = cols * UPSCALE;
-    const upH = rows * UPSCALE;
-    if (big.width !== upW || big.height !== upH) {
-      big.width = upW;
-      big.height = upH;
-    }
+    const next = pickTarget(host, x, y);
+    hotEl = next;
+    hotRect = next ? next.getBoundingClientRect() : null;
+    return next;
   }
 
   function sizeFilter(el) {
@@ -279,20 +294,45 @@ function startWaterRipple(host, svg) {
     filter.setAttribute('y', '0');
     filter.setAttribute('width', String(width));
     filter.setAttribute('height', String(height));
+    composite.setAttribute('x', '0');
+    composite.setAttribute('y', '0');
+    composite.setAttribute('width', String(width));
+    composite.setAttribute('height', String(height));
+    feImage.setAttribute('preserveAspectRatio', 'none');
+    displacement.setAttribute('scale', String(DISPLACEMENT_SCALE));
+    return { width, height };
+  }
+
+  function cursorWindow(width, height) {
+    const rect = activeEl.getBoundingClientRect();
+    const localX = cursorX - rect.left;
+    const localY = cursorY - rect.top;
+    const winW = Math.min(CURSOR_WINDOW, width);
+    const winH = Math.min(CURSOR_WINDOW, height);
+    let x = localX - winW / 2;
+    let y = localY - winH / 2;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (x + winW > width) x = Math.max(0, width - winW);
+    if (y + winH > height) y = Math.max(0, height - winH);
+    const box = { x, y, w: winW, h: winH };
     feImage.setAttribute('x', '0');
     feImage.setAttribute('y', '0');
     feImage.setAttribute('width', String(width));
     feImage.setAttribute('height', String(height));
-    feImage.setAttribute('preserveAspectRatio', 'none');
-    displacement.setAttribute('scale', String(DISPLACEMENT_SCALE));
-    return { width, height };
+    displacement.setAttribute('x', String(x));
+    displacement.setAttribute('y', String(y));
+    displacement.setAttribute('width', String(winW));
+    displacement.setAttribute('height', String(winH));
+    return box;
   }
 
   function clearActive() {
     if (activeEl) activeEl.style.filter = '';
     activeEl = null;
     grid = null;
-    imageData = null;
+    hotEl = null;
+    hotRect = null;
   }
 
   function attach(el) {
@@ -301,18 +341,23 @@ function startWaterRipple(host, svg) {
     if (!el || isPinned(host, el)) return;
     const { width, height } = sizeFilter(el);
     grid = makeGrid(width, height);
+    mapCanvas.width = grid.cols;
+    mapCanvas.height = grid.rows;
+    windowImage = mapCtx.createImageData(grid.cols, grid.rows);
     activeEl = el;
-    syncCanvases();
     flatUploads = 0;
     steps = 0;
   }
 
   function publish() {
-    if (!grid || !imageData || !activeEl) return 0;
-    const maxOffset = renderDisplacement(grid, imageData);
-    smallCtx.putImageData(imageData, 0, 0);
-    bigCtx.drawImage(small, 0, 0, big.width, big.height);
-    const url = big.toDataURL('image/png');
+    if (!grid || !activeEl) return 0;
+    const width = Math.max(1, activeEl.offsetWidth);
+    const height = Math.max(1, activeEl.offsetHeight);
+    const win = cursorWindow(width, height);
+    if (!windowImage) return 0;
+    const maxOffset = renderWindow(grid, windowImage, win, width, height);
+    mapCtx.putImageData(windowImage, 0, 0);
+    const url = mapCanvas.toDataURL('image/png');
     feImage.setAttribute('href', url);
     feImage.setAttributeNS(XLINK_NS, 'href', url);
     if (maxOffset > FLAT_OFFSET) {
@@ -369,7 +414,7 @@ function startWaterRipple(host, svg) {
   }
 
   function dropAt(clientX, clientY) {
-    const el = pickTarget(host, clientX, clientY);
+    const el = targetAt(clientX, clientY);
     if (!el) return;
     attach(el);
     if (!grid || !activeEl) return;
@@ -388,8 +433,13 @@ function startWaterRipple(host, svg) {
     if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
     const x = event.clientX;
     const y = event.clientY;
+    cursorX = x;
+    cursorY = y;
     const distance = Math.hypot(x - lastDropX, y - lastDropY);
-    if (distance < MIN_DROP_DISTANCE_PX) return;
+    if (distance < MIN_DROP_DISTANCE_PX) {
+      if (activeEl) dirty = true;
+      return;
+    }
 
     if (distance > MIN_DROP_DISTANCE_PX * 4 && lastDropX > -1000) {
       const count = Math.min(4, Math.floor(distance / MIN_DROP_DISTANCE_PX));
@@ -458,10 +508,12 @@ const RippleDefs = memo(function RippleDefs({ svgRef }) {
         <feDisplacementMap
           in="SourceGraphic"
           in2="dispMap"
+          result="rippled"
           scale={DISPLACEMENT_SCALE}
           xChannelSelector="R"
           yChannelSelector="G"
         />
+        <feComposite in="rippled" in2="SourceGraphic" operator="over" />
       </filter>
     </svg>
   );
