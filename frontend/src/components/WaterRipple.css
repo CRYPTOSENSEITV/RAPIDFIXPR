@@ -16,7 +16,7 @@
 
 /* Safety net if JS applied an inline filter before a media change landed. */
 @media (not ((hover: hover) and (pointer: fine))), (prefers-reduced-motion: reduce) {
-  .rf-water-host :is(section, footer) {
+  .rf-water-host * {
     filter: none !important;
   }
 }

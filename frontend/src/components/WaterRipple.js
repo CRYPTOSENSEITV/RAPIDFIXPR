@@ -6,25 +6,33 @@ const XLINK_NS = 'http://www.w3.org/1999/xlink';
 // 1×1 sRGB 128,128,128 — a valid feImage source so the filter never requests the page URL.
 const NEUTRAL_MAP = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4AWNoaGj4DwAFhAKAfr3l1AAAAABJRU5ErkJggg==';
 
-// Screen pixels per simulation cell. A coarse grid keeps the wavelength
-// longer than a letter, so type bends instead of shredding, and the loop stays cheap.
-const CELL_PX = 16;
-const MIN_COLS = 48;
-const MAX_COLS = 140;
-const MIN_ROWS = 28;
-const MAX_ROWS = 100;
+// Coarse simulation. The displayed map is blurred and bilinear-upscaled so the
+// lens stays smooth instead of slicing letters on cell boundaries.
+const CELL_PX = 22;
+const MIN_COLS = 8;
+const MAX_COLS = 28;
+const MIN_ROWS = 6;
+const MAX_ROWS = 20;
+const UPSCALE = 4;
 
-// Peak shift is capped around a dozen pixels: visible rings, readable text.
-const DAMPING = 0.95;
-const DROP_RADIUS_PX = 72;
-const DROP_STRENGTH = 22;
-const GRADIENT_GAIN = 2.4;
-const MAX_CHANNEL_OFFSET = 56;
-const DISPLACEMENT_SCALE = 48;
-const IDLE_OFFSET = 2;
-const IDLE_FRAMES = 8;
-const MAX_STEPS = 220;
-const MIN_DROP_DISTANCE_PX = 40;
+const DAMPING = 0.88;
+const DROP_RADIUS_PX = 110;
+const DROP_STRENGTH = 16;
+const GRADIENT_GAIN = 4;
+const MAX_CHANNEL_OFFSET = 28;
+const DISPLACEMENT_SCALE = 72;
+const MIN_DROP_DISTANCE_PX = 36;
+
+// Upload the displacement image at a low rate. Pointer moves only stamp the
+// simulation; the SVG filter is invalidated when this interval elapses.
+const UPLOAD_INTERVAL_MS = 50;
+const FLAT_OFFSET = 1.4;
+const FLAT_UPLOADS = 3;
+const MAX_STEPS = 150;
+
+const MAX_TARGET_WIDTH = 1280;
+const MAX_TARGET_HEIGHT = 280;
+const MAX_TARGET_AREA = 220000;
 
 const HOVER_QUERY = '(hover: hover) and (pointer: fine)';
 const REDUCE_QUERY = '(prefers-reduced-motion: reduce)';
@@ -46,17 +54,21 @@ function supportsLiveDisplacement() {
 function clampByte(value) {
   if (value < 0) return 0;
   if (value > 255) return 255;
-  return value;
+  return value | 0;
 }
 
 function makeGrid(width, height) {
   const cols = Math.max(MIN_COLS, Math.min(MAX_COLS, Math.round(width / CELL_PX)));
   const rows = Math.max(MIN_ROWS, Math.min(MAX_ROWS, Math.round(height / CELL_PX)));
+  const count = cols * rows;
   return {
     cols,
     rows,
-    curr: new Float32Array(cols * rows),
-    prev: new Float32Array(cols * rows),
+    curr: new Float32Array(count),
+    prev: new Float32Array(count),
+    blur: new Float32Array(count),
+    tmp: new Float32Array(count),
+    smooth: new Float32Array(count),
   };
 }
 
@@ -64,8 +76,8 @@ function disturb(grid, u, v, radiusPx, strength, sectionWidth, sectionHeight) {
   const { cols, rows, curr } = grid;
   const cx = u * (cols - 1);
   const cy = v * (rows - 1);
-  const rx = Math.max(1.6, radiusPx / (sectionWidth / cols));
-  const ry = Math.max(1.6, radiusPx / (sectionHeight / rows));
+  const rx = Math.max(2.2, radiusPx / (sectionWidth / cols));
+  const ry = Math.max(2.2, radiusPx / (sectionHeight / rows));
   const x0 = Math.max(1, Math.floor(cx - rx - 1));
   const x1 = Math.min(cols - 2, Math.ceil(cx + rx + 1));
   const y0 = Math.max(1, Math.floor(cy - ry - 1));
@@ -95,10 +107,9 @@ function stepWave(grid) {
     for (let x = 1; x < cols - 1; x += 1) {
       const i = row + x;
       const neighbors = curr[i - 1] + curr[i + 1] + curr[i - cols] + curr[i + cols];
-      let value = neighbors * 0.5 - prev[i];
-      value *= DAMPING;
-      if (value > 140) value = 140;
-      else if (value < -140) value = -140;
+      let value = (neighbors * 0.5 - prev[i]) * DAMPING;
+      if (value > 80) value = 80;
+      else if (value < -80) value = -80;
       prev[i] = value;
       const abs = value < 0 ? -value : value;
       if (abs > maxAbs) maxAbs = abs;
@@ -110,24 +121,60 @@ function stepWave(grid) {
   return maxAbs;
 }
 
-function paintDisplacement(grid, imageData, gain) {
-  const { cols, rows, curr } = grid;
-  const data = imageData.data;
-  let maxOffset = 0;
+function sampleAt(buf, cols, rows, x, y) {
+  const xx = x < 0 ? 0 : (x >= cols ? cols - 1 : x);
+  const yy = y < 0 ? 0 : (y >= rows ? rows - 1 : y);
+  return buf[yy * cols + xx];
+}
 
+function blur5(src, tmp, dst, cols, rows) {
+  const weights = [1, 4, 6, 4, 1];
   for (let y = 0; y < rows; y += 1) {
     const row = y * cols;
     for (let x = 0; x < cols; x += 1) {
+      let sum = 0;
+      for (let k = -2; k <= 2; k += 1) sum += weights[k + 2] * sampleAt(src, cols, rows, x + k, y);
+      tmp[row + x] = sum / 16;
+    }
+  }
+  for (let y = 0; y < rows; y += 1) {
+    const row = y * cols;
+    for (let x = 0; x < cols; x += 1) {
+      let sum = 0;
+      for (let k = -2; k <= 2; k += 1) sum += weights[k + 2] * sampleAt(tmp, cols, rows, x, y + k);
+      dst[row + x] = sum / 16;
+    }
+  }
+}
+
+function renderDisplacement(grid, imageData) {
+  const { cols, rows, curr, blur, tmp, smooth } = grid;
+  blur5(curr, tmp, smooth, cols, rows);
+  blur5(smooth, tmp, blur, cols, rows);
+  blur5(blur, tmp, smooth, cols, rows);
+  blur5(smooth, tmp, blur, cols, rows);
+
+  const data = imageData.data;
+  let maxOffset = 0;
+  const edge = 1.25;
+
+  for (let y = 0; y < rows; y += 1) {
+    const row = y * cols;
+    const yFade = Math.min(1, y / edge, (rows - 1 - y) / edge);
+    for (let x = 0; x < cols; x += 1) {
       const i = row + x;
+      const xFade = Math.min(1, x / edge, (cols - 1 - x) / edge);
+      const fade = xFade * yFade;
       let dx = 0;
       let dy = 0;
-      // Two-cell gradient keeps the refraction smooth across the coarse grid.
-      if (x > 1 && x < cols - 2) dx = curr[i - 2] - curr[i + 2];
-      else if (x > 0 && x < cols - 1) dx = curr[i - 1] - curr[i + 1];
-      if (y > 1 && y < rows - 2) dy = curr[i - cols * 2] - curr[i + cols * 2];
-      else if (y > 0 && y < rows - 1) dy = curr[i - cols] - curr[i + cols];
-      const ox = Math.max(-MAX_CHANNEL_OFFSET, Math.min(MAX_CHANNEL_OFFSET, dx * gain));
-      const oy = Math.max(-MAX_CHANNEL_OFFSET, Math.min(MAX_CHANNEL_OFFSET, dy * gain));
+      if (x > 0 && x < cols - 1) dx = blur[i - 1] - blur[i + 1];
+      if (y > 0 && y < rows - 1) dy = blur[i - cols] - blur[i + cols];
+      let ox = dx * GRADIENT_GAIN * fade;
+      let oy = dy * GRADIENT_GAIN * fade;
+      if (ox > MAX_CHANNEL_OFFSET) ox = MAX_CHANNEL_OFFSET;
+      else if (ox < -MAX_CHANNEL_OFFSET) ox = -MAX_CHANNEL_OFFSET;
+      if (oy > MAX_CHANNEL_OFFSET) oy = MAX_CHANNEL_OFFSET;
+      else if (oy < -MAX_CHANNEL_OFFSET) oy = -MAX_CHANNEL_OFFSET;
       const ax = ox < 0 ? -ox : ox;
       const ay = oy < 0 ? -oy : oy;
       if (ax > maxOffset) maxOffset = ax;
@@ -143,55 +190,46 @@ function paintDisplacement(grid, imageData, gain) {
   return maxOffset;
 }
 
-function uploadMap(canvas, feImage, displacement, frame) {
-  const url = canvas.toDataURL('image/png');
-  feImage.setAttribute('href', url);
-  feImage.setAttributeNS(XLINK_NS, 'href', url);
-  // Chrome skips repainting a filter when only the feImage payload changes.
-  displacement.setAttribute(
-    'scale',
-    (frame & 1) === 0 ? String(DISPLACEMENT_SCALE) : String(DISPLACEMENT_SCALE + 0.02),
-  );
-}
+function pickTarget(host, x, y) {
+  let node = document.elementFromPoint(x, y);
+  if (!node || !host.contains(node)) return null;
 
-function collectTargets(host) {
-  const nodes = host.querySelectorAll('section, footer');
-  const targets = [];
-  for (let i = 0; i < nodes.length; i += 1) {
-    const el = nodes[i];
-    const position = window.getComputedStyle(el).position;
-    if (position === 'fixed' || position === 'sticky') continue;
-    if (el.querySelector('[style*="position: fixed"], [style*="position:fixed"]')) continue;
-    targets.push(el);
-  }
-  return targets;
-}
-
-function targetAtPoint(targets, x, y) {
-  for (let i = 0; i < targets.length; i += 1) {
-    const rect = targets[i].getBoundingClientRect();
-    if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
-      return targets[i];
+  let chosen = null;
+  let chosenArea = 0;
+  while (node && node !== host) {
+    if (node.matches('section, footer, main')) break;
+    const rect = node.getBoundingClientRect();
+    const area = rect.width * rect.height;
+    if (
+      rect.width >= 96
+      && rect.height >= 32
+      && rect.width <= MAX_TARGET_WIDTH
+      && rect.height <= MAX_TARGET_HEIGHT
+      && area <= MAX_TARGET_AREA
+      && area > chosenArea
+    ) {
+      chosen = node;
+      chosenArea = area;
     }
+    node = node.parentElement;
   }
-  return null;
+  return chosen;
 }
 
-function hasFixedOrStickyDescendant(el) {
-  const nodes = el.querySelectorAll('*');
-  for (let i = 0; i < nodes.length; i += 1) {
-    const position = window.getComputedStyle(nodes[i]).position;
+function isPinned(host, el) {
+  let node = el;
+  while (node && node !== host) {
+    const position = window.getComputedStyle(node).position;
     if (position === 'fixed' || position === 'sticky') return true;
+    node = node.parentElement;
   }
   return false;
 }
 
 /**
- * Full-viewport cursor ripples. A low-resolution 2D wave simulation is painted
- * into a displacement map and fed to an SVG feDisplacementMap on the section
- * under the pointer, so text and images actually refract. Fixed chrome
- * (nav, sticky bar, menu) stays outside the host and is never filtered.
- * The loop stops when the water is flat.
+ * Cursor ripples on the block under the pointer (a card, button row, or copy
+ * column — never a full-page section). A blurred, upscaled displacement map
+ * lenses that block. The SVG filter is removed when the water is flat.
  */
 function startWaterRipple(host, svg) {
   const filter = svg.querySelector('filter');
@@ -199,23 +237,42 @@ function startWaterRipple(host, svg) {
   const displacement = svg.querySelector('feDisplacementMap');
   if (!filter || !feImage || !displacement) return function noop() {};
 
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return function noop() {};
+  const small = document.createElement('canvas');
+  const smallCtx = small.getContext('2d', { willReadFrequently: true });
+  const big = document.createElement('canvas');
+  const bigCtx = big.getContext('2d');
+  if (!smallCtx || !bigCtx) return function noop() {};
+  bigCtx.imageSmoothingEnabled = true;
+  bigCtx.imageSmoothingQuality = 'high';
 
-  let targets = collectTargets(host).filter((el) => !hasFixedOrStickyDescendant(el));
   let activeEl = null;
   let grid = null;
   let imageData = null;
   let rafId = 0;
-  let frame = 0;
   let steps = 0;
-  let idleFrames = 0;
+  let flatUploads = 0;
   let lastDropX = -1e6;
   let lastDropY = -1e6;
+  let lastUpload = 0;
+  let dirty = false;
   let running = true;
 
-  function sizeFilterTo(el) {
+  function syncCanvases() {
+    const { cols, rows } = grid;
+    if (small.width !== cols || small.height !== rows) {
+      small.width = cols;
+      small.height = rows;
+      imageData = smallCtx.createImageData(cols, rows);
+    }
+    const upW = cols * UPSCALE;
+    const upH = rows * UPSCALE;
+    if (big.width !== upW || big.height !== upH) {
+      big.width = upW;
+      big.height = upH;
+    }
+  }
+
+  function sizeFilter(el) {
     const width = Math.max(1, el.offsetWidth);
     const height = Math.max(1, el.offsetHeight);
     filter.setAttribute('x', '0');
@@ -227,30 +284,41 @@ function startWaterRipple(host, svg) {
     feImage.setAttribute('width', String(width));
     feImage.setAttribute('height', String(height));
     feImage.setAttribute('preserveAspectRatio', 'none');
+    displacement.setAttribute('scale', String(DISPLACEMENT_SCALE));
     return { width, height };
   }
 
-  function ensureSurface(el) {
-    if (activeEl === el && grid) return;
+  function clearActive() {
     if (activeEl) activeEl.style.filter = '';
-    activeEl = el;
-    const { width, height } = sizeFilterTo(el);
+    activeEl = null;
+    grid = null;
+    imageData = null;
+  }
+
+  function attach(el) {
+    if (activeEl === el && grid) return;
+    clearActive();
+    if (!el || isPinned(host, el)) return;
+    const { width, height } = sizeFilter(el);
     grid = makeGrid(width, height);
-    canvas.width = grid.cols;
-    canvas.height = grid.rows;
-    imageData = ctx.createImageData(grid.cols, grid.rows);
-    idleFrames = 0;
+    activeEl = el;
+    syncCanvases();
+    flatUploads = 0;
     steps = 0;
   }
 
   function publish() {
     if (!grid || !imageData || !activeEl) return 0;
-    const maxOffset = paintDisplacement(grid, imageData, GRADIENT_GAIN);
-    ctx.putImageData(imageData, 0, 0);
-    frame += 1;
-    uploadMap(canvas, feImage, displacement, frame);
-    if (!activeEl.style.filter) {
-      activeEl.style.filter = `url(#${FILTER_ID})`;
+    const maxOffset = renderDisplacement(grid, imageData);
+    smallCtx.putImageData(imageData, 0, 0);
+    bigCtx.drawImage(small, 0, 0, big.width, big.height);
+    const url = big.toDataURL('image/png');
+    feImage.setAttribute('href', url);
+    feImage.setAttributeNS(XLINK_NS, 'href', url);
+    if (maxOffset > FLAT_OFFSET) {
+      if (!activeEl.style.filter || activeEl.style.filter.indexOf(FILTER_ID) === -1) {
+        activeEl.style.filter = `url(#${FILTER_ID})`;
+      }
     }
     return maxOffset;
   }
@@ -258,14 +326,13 @@ function startWaterRipple(host, svg) {
   function settle() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = 0;
-    idleFrames = 0;
-    if (activeEl) activeEl.style.filter = '';
-    activeEl = null;
-    grid = null;
-    imageData = null;
+    dirty = false;
+    flatUploads = 0;
+    steps = 0;
+    clearActive();
   }
 
-  function tick() {
+  function tick(now) {
     rafId = 0;
     if (!running || !grid || !activeEl) return;
     if (document.hidden) {
@@ -273,21 +340,21 @@ function startWaterRipple(host, svg) {
       return;
     }
 
-    try {
-      stepWave(grid);
-      steps += 1;
+    const amplitude = stepWave(grid);
+    steps += 1;
+    if (amplitude > 0.2) dirty = true;
+
+    if (dirty && now - lastUpload >= UPLOAD_INTERVAL_MS) {
       const offset = publish();
-      if (offset <= IDLE_OFFSET) {
-        idleFrames += 1;
-      } else {
-        idleFrames = 0;
-      }
-      if (idleFrames >= IDLE_FRAMES || steps >= MAX_STEPS) {
-        settle();
-        return;
-      }
-    } catch (rippleError) {
-      void rippleError;
+      dirty = false;
+      lastUpload = now;
+      if (offset <= FLAT_OFFSET) flatUploads += 1;
+      else flatUploads = 0;
+    } else if (!dirty) {
+      flatUploads += 1;
+    }
+
+    if (flatUploads >= FLAT_UPLOADS || steps >= MAX_STEPS) {
       settle();
       return;
     }
@@ -302,15 +369,18 @@ function startWaterRipple(host, svg) {
   }
 
   function dropAt(clientX, clientY) {
-    const el = targetAtPoint(targets, clientX, clientY);
+    const el = pickTarget(host, clientX, clientY);
     if (!el) return;
-    ensureSurface(el);
-    const rect = el.getBoundingClientRect();
+    attach(el);
+    if (!grid || !activeEl) return;
+    const rect = activeEl.getBoundingClientRect();
     if (rect.width < 2 || rect.height < 2) return;
     const u = (clientX - rect.left) / rect.width;
     const v = (clientY - rect.top) / rect.height;
     disturb(grid, u, v, DROP_RADIUS_PX, DROP_STRENGTH, rect.width, rect.height);
+    dirty = true;
     steps = 0;
+    flatUploads = 0;
   }
 
   function onPointerMove(event) {
@@ -322,9 +392,9 @@ function startWaterRipple(host, svg) {
     if (distance < MIN_DROP_DISTANCE_PX) return;
 
     if (distance > MIN_DROP_DISTANCE_PX * 4 && lastDropX > -1000) {
-      const steps = Math.min(6, Math.floor(distance / MIN_DROP_DISTANCE_PX));
-      for (let i = 1; i <= steps; i += 1) {
-        const t = i / steps;
+      const count = Math.min(4, Math.floor(distance / MIN_DROP_DISTANCE_PX));
+      for (let i = 1; i <= count; i += 1) {
+        const t = i / count;
         dropAt(lastDropX + (x - lastDropX) * t, lastDropY + (y - lastDropY) * t);
       }
     } else {
@@ -332,41 +402,22 @@ function startWaterRipple(host, svg) {
     }
     lastDropX = x;
     lastDropY = y;
-    publish();
     ensureLoop();
   }
 
-  function onResize() {
-    targets = collectTargets(host).filter((node) => !hasFixedOrStickyDescendant(node));
-  }
-
   function onVisibility() {
-    if (document.hidden) {
-      settle();
-      return;
-    }
+    if (document.hidden) settle();
   }
 
-  const seed = document.createElement('canvas');
-  seed.width = 2;
-  seed.height = 2;
-  const seedCtx = seed.getContext('2d');
-  if (seedCtx) {
-    seedCtx.fillStyle = '#808080';
-    seedCtx.fillRect(0, 0, 2, 2);
-    const neutral = seed.toDataURL('image/png');
-    feImage.setAttribute('href', neutral);
-    feImage.setAttributeNS(XLINK_NS, 'href', neutral);
-  }
+  feImage.setAttribute('href', NEUTRAL_MAP);
+  feImage.setAttributeNS(XLINK_NS, 'href', NEUTRAL_MAP);
 
   window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('resize', onResize);
   document.addEventListener('visibilitychange', onVisibility);
 
   return function stop() {
     running = false;
     window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisibility);
     settle();
   };
