@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './App.css';
+import WaterRipple from './components/WaterRipple';
 import {
   Phone, MessageCircle, Clock, Shield, Zap, DollarSign,
   Wrench, Droplets, Flame, ArrowDownCircle, Database,
@@ -303,6 +304,7 @@ function App() {
         </a>
       </div>
 
+      <WaterRipple>
       <main>
         {/* === HERO === */}
         <section id="hero" className="hero-section" data-testid="hero-section">
@@ -598,6 +600,7 @@ function App() {
           <p>{T.footer.legal}</p>
         </div>
       </footer>
+      </WaterRipple>
 
       {/* === MOBILE STICKY CTA === */}
       <div className={`mobile-sticky-cta ${showMobileCta ? 'show' : ''}`} data-testid="mobile-sticky-cta">

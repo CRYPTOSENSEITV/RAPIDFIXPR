@@ -1,0 +1,22 @@
+/* Definitions only — the SVG must stay in the document or the filter URL breaks,
+   but it should not take space or intercept input. */
+.rf-water-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The host disappears from the box tree so main/footer layout is unchanged
+   and position:fixed siblings outside this tree stay viewport-fixed. */
+.rf-water-host {
+  display: contents;
+}
+
+/* Safety net if JS applied an inline filter before a media change landed. */
+@media (not ((hover: hover) and (pointer: fine))), (prefers-reduced-motion: reduce) {
+  .rf-water-host :is(section, footer) {
+    filter: none !important;
+  }
+}
