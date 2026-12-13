@@ -52,9 +52,33 @@ function clampByte(value) {
   return value | 0;
 }
 
+function positiveLength(value) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n) || n < 1) return null;
+  return n;
+}
+
+function finiteCoord(value) {
+  const n = Math.round(Number(value));
+  if (!Number.isFinite(n)) return null;
+  return n;
+}
+
+function elementBox(el) {
+  if (!el || !el.isConnected) return null;
+  const width = positiveLength(el.offsetWidth);
+  const height = positiveLength(el.offsetHeight);
+  if (width == null || height == null) return null;
+  return { width, height };
+}
+
 function makeGrid(width, height) {
-  const cols = Math.max(MIN_COLS, Math.min(MAX_COLS, Math.round(width / CELL_PX)));
-  const rows = Math.max(MIN_ROWS, Math.min(MAX_ROWS, Math.round(height / CELL_PX)));
+  const safeW = positiveLength(width);
+  const safeH = positiveLength(height);
+  if (safeW == null || safeH == null) return null;
+  const cols = positiveLength(Math.max(MIN_COLS, Math.min(MAX_COLS, Math.round(safeW / CELL_PX))));
+  const rows = positiveLength(Math.max(MIN_ROWS, Math.min(MAX_ROWS, Math.round(safeH / CELL_PX))));
+  if (cols == null || rows == null) return null;
   const count = cols * rows;
   return {
     cols,
@@ -287,44 +311,56 @@ function startWaterRipple(host, svg) {
     return next;
   }
 
+  function setLength(el, name, value) {
+    const n = positiveLength(value);
+    if (n == null) return false;
+    el.setAttribute(name, String(n));
+    return true;
+  }
+
+  function setCoord(el, name, value) {
+    const n = finiteCoord(value);
+    if (n == null) return false;
+    el.setAttribute(name, String(n));
+    return true;
+  }
+
   function sizeFilter(el) {
-    const width = Math.max(1, el.offsetWidth);
-    const height = Math.max(1, el.offsetHeight);
-    filter.setAttribute('x', '0');
-    filter.setAttribute('y', '0');
-    filter.setAttribute('width', String(width));
-    filter.setAttribute('height', String(height));
-    composite.setAttribute('x', '0');
-    composite.setAttribute('y', '0');
-    composite.setAttribute('width', String(width));
-    composite.setAttribute('height', String(height));
+    const box = elementBox(el);
+    if (!box) return null;
+    if (!setCoord(filter, 'x', 0) || !setCoord(filter, 'y', 0)) return null;
+    if (!setLength(filter, 'width', box.width) || !setLength(filter, 'height', box.height)) return null;
+    if (!setCoord(composite, 'x', 0) || !setCoord(composite, 'y', 0)) return null;
+    if (!setLength(composite, 'width', box.width) || !setLength(composite, 'height', box.height)) return null;
     feImage.setAttribute('preserveAspectRatio', 'none');
     displacement.setAttribute('scale', String(DISPLACEMENT_SCALE));
-    return { width, height };
+    return box;
   }
 
   function cursorWindow(width, height) {
+    if (!activeEl || !activeEl.isConnected) return null;
     const rect = activeEl.getBoundingClientRect();
+    if (!Number.isFinite(rect.left) || !Number.isFinite(rect.top)) return null;
+    if (!Number.isFinite(cursorX) || !Number.isFinite(cursorY)) return null;
     const localX = cursorX - rect.left;
     const localY = cursorY - rect.top;
-    const winW = Math.min(CURSOR_WINDOW, width);
-    const winH = Math.min(CURSOR_WINDOW, height);
+    const winW = positiveLength(Math.min(CURSOR_WINDOW, width));
+    const winH = positiveLength(Math.min(CURSOR_WINDOW, height));
+    if (winW == null || winH == null) return null;
     let x = localX - winW / 2;
     let y = localY - winH / 2;
     if (x < 0) x = 0;
     if (y < 0) y = 0;
     if (x + winW > width) x = Math.max(0, width - winW);
     if (y + winH > height) y = Math.max(0, height - winH);
-    const box = { x, y, w: winW, h: winH };
-    feImage.setAttribute('x', '0');
-    feImage.setAttribute('y', '0');
-    feImage.setAttribute('width', String(width));
-    feImage.setAttribute('height', String(height));
-    displacement.setAttribute('x', String(x));
-    displacement.setAttribute('y', String(y));
-    displacement.setAttribute('width', String(winW));
-    displacement.setAttribute('height', String(winH));
-    return box;
+    x = finiteCoord(x);
+    y = finiteCoord(y);
+    if (x == null || y == null) return null;
+    if (!setCoord(feImage, 'x', 0) || !setCoord(feImage, 'y', 0)) return null;
+    if (!setLength(feImage, 'width', width) || !setLength(feImage, 'height', height)) return null;
+    if (!setCoord(displacement, 'x', x) || !setCoord(displacement, 'y', y)) return null;
+    if (!setLength(displacement, 'width', winW) || !setLength(displacement, 'height', winH)) return null;
+    return { x, y, w: winW, h: winH };
   }
 
   function clearActive() {
@@ -339,23 +375,41 @@ function startWaterRipple(host, svg) {
     if (activeEl === el && grid) return;
     clearActive();
     if (!el || isPinned(host, el)) return;
-    const { width, height } = sizeFilter(el);
-    grid = makeGrid(width, height);
-    mapCanvas.width = grid.cols;
-    mapCanvas.height = grid.rows;
-    windowImage = mapCtx.createImageData(grid.cols, grid.rows);
+    const box = sizeFilter(el);
+    if (!box) return;
+    const nextGrid = makeGrid(box.width, box.height);
+    if (!nextGrid) return;
+    try {
+      mapCanvas.width = nextGrid.cols;
+      mapCanvas.height = nextGrid.rows;
+      windowImage = mapCtx.createImageData(nextGrid.cols, nextGrid.rows);
+    } catch (canvasError) {
+      void canvasError;
+      windowImage = null;
+      return;
+    }
+    grid = nextGrid;
     activeEl = el;
     flatUploads = 0;
     steps = 0;
   }
 
   function publish() {
-    if (!grid || !activeEl) return 0;
-    const width = Math.max(1, activeEl.offsetWidth);
-    const height = Math.max(1, activeEl.offsetHeight);
-    const win = cursorWindow(width, height);
-    if (!windowImage) return 0;
-    const maxOffset = renderWindow(grid, windowImage, win, width, height);
+    if (!grid || !activeEl || !activeEl.isConnected) {
+      settle();
+      return 0;
+    }
+    const box = elementBox(activeEl);
+    if (!box || !windowImage) {
+      settle();
+      return 0;
+    }
+    const win = cursorWindow(box.width, box.height);
+    if (!win) {
+      settle();
+      return 0;
+    }
+    const maxOffset = renderWindow(grid, windowImage, win, box.width, box.height);
     mapCtx.putImageData(windowImage, 0, 0);
     const url = mapCanvas.toDataURL('image/png');
     feImage.setAttribute('href', url);
@@ -391,6 +445,7 @@ function startWaterRipple(host, svg) {
 
     if (dirty && now - lastUpload >= UPLOAD_INTERVAL_MS) {
       const offset = publish();
+      if (!running || !grid || !activeEl) return;
       dirty = false;
       lastUpload = now;
       if (offset <= FLAT_OFFSET) flatUploads += 1;
@@ -419,9 +474,11 @@ function startWaterRipple(host, svg) {
     attach(el);
     if (!grid || !activeEl) return;
     const rect = activeEl.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return;
+    if (!(rect.width >= 1) || !(rect.height >= 1)) return;
+    if (!Number.isFinite(rect.left) || !Number.isFinite(rect.top)) return;
     const u = (clientX - rect.left) / rect.width;
     const v = (clientY - rect.top) / rect.height;
+    if (!Number.isFinite(u) || !Number.isFinite(v)) return;
     disturb(grid, u, v, DROP_RADIUS_PX, DROP_STRENGTH, rect.width, rect.height);
     dirty = true;
     steps = 0;
