@@ -1,17 +1,30 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './App.css';
 import WaterRipple from './components/WaterRipple';
+import LegalPage from './LegalPage';
+import { CONTACT_EMAIL } from './legalContent';
 import {
   Phone, MessageCircle, Clock, Shield, Zap, DollarSign,
-  Wrench, Droplets, Flame, ArrowDownCircle, Database,
-  AlertTriangle, Star, MapPin, Facebook, Instagram,
+  Wrench, Droplets, ArrowDownCircle, Database,
+  AlertTriangle, Star, MapPin, Pause, Play,
   Menu, X, Thermometer, Globe
 } from 'lucide-react';
 
 const PHONE = '939-268-8367';
 const PHONE_LINK = 'tel:9392688367';
 const WHATSAPP_LINK = 'https://wa.me/19392688367';
-const HERO_IMAGE = 'https://customer-assets.emergentagent.com/job_island-fast-plumbing/artifacts/305srpc6_WhatsApp%20Image%202026-03-17%20at%201.16.33%20PM.jpeg';
+const HERO_IMAGE = '/images/hero.jpg';
+
+function pageFromPath(pathname) {
+  const path = (pathname || '/').replace(/\/+$/, '') || '/';
+  if (path === '/privacidad' || path === '/privacy') return 'privacy';
+  if (path === '/terminos' || path === '/terms') return 'terms';
+  return 'home';
+}
+
+function prefersReducedMotion() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 const serviceIcons = [<AlertTriangle />, <Droplets />, <Wrench />, <Thermometer />, <ArrowDownCircle />, <Database />];
 
@@ -81,7 +94,18 @@ const txt = {
       areas: 'ÁREAS DE SERVICIO',
       follow: 'SÍGUENOS',
       legal: '© 2026 RapidFix PR · Plomería Profesional · Licencia #XXXXX',
+      privacy: 'Privacidad',
+      terms: 'Términos',
+      legalNav: 'Información legal',
     },
+    stars: '5 estrellas',
+    videoPause: 'Pausar',
+    videoPlay: 'Reproducir',
+    videoPauseLabel: 'Pausar videos de fondo',
+    videoPlayLabel: 'Reproducir videos de fondo',
+    menuOpen: 'Cerrar menú',
+    menuClosed: 'Abrir menú',
+    langLabel: 'Cambiar idioma a inglés',
     mobileCta: 'Llama Ahora',
   },
   en: {
@@ -149,7 +173,18 @@ const txt = {
       areas: 'SERVICE AREAS',
       follow: 'FOLLOW US',
       legal: '© 2026 RapidFix PR · Professional Plumbing · License #XXXXX',
+      privacy: 'Privacy',
+      terms: 'Terms',
+      legalNav: 'Legal',
     },
+    stars: '5 stars',
+    videoPause: 'Pause',
+    videoPlay: 'Play',
+    videoPauseLabel: 'Pause background videos',
+    videoPlayLabel: 'Play background videos',
+    menuOpen: 'Close menu',
+    menuClosed: 'Open menu',
+    langLabel: 'Switch language to Spanish',
     mobileCta: 'Call Now',
   },
 };
@@ -158,40 +193,110 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showMobileCta, setShowMobileCta] = useState(false);
-  const [lang, setLang] = useState('es');
+  const [lang, setLang] = useState(() => {
+    const value = new URLSearchParams(window.location.search).get('lang');
+    return value === 'en' ? 'en' : 'es';
+  });
+  const [videosPlaying, setVideosPlaying] = useState(() => !prefersReducedMotion());
   const heroVideoRef = useRef(null);
   const reviewsVideoRef = useRef(null);
+  const page = pageFromPath(window.location.pathname);
 
   const T = txt[lang];
 
+  const hrefFor = (path) => {
+    if (lang !== 'en') return path;
+    const hashAt = path.indexOf('#');
+    const hash = hashAt >= 0 ? path.slice(hashAt) : '';
+    const base = hashAt >= 0 ? path.slice(0, hashAt) : path;
+    const joiner = base.includes('?') ? '&' : '?';
+    return `${base}${joiner}lang=en${hash}`;
+  };
+
+  const toggleLang = () => {
+    const next = lang === 'es' ? 'en' : 'es';
+    const url = new URL(window.location.href);
+    if (next === 'en') url.searchParams.set('lang', 'en');
+    else url.searchParams.delete('lang');
+    window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+    setLang(next);
+  };
+
+  const toggleVideos = (event) => {
+    event.stopPropagation();
+    setVideosPlaying((on) => !on);
+  };
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => {
+      if (mq.matches) setVideosPlaying(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   useEffect(() => {
     const videos = [heroVideoRef.current, reviewsVideoRef.current].filter(Boolean);
-    videos.forEach((v) => {
-      v.muted = true;
-      v.defaultMuted = true;
-      v.setAttribute('muted', '');
-      v.setAttribute('playsinline', '');
-      v.setAttribute('webkit-playsinline', '');
-      const tryPlay = () => v.play().catch(() => {});
-      tryPlay();
-      v.addEventListener('loadedmetadata', tryPlay);
-      v.addEventListener('canplay', tryPlay);
+    if (videos.length === 0) return undefined;
+
+    videos.forEach((video) => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.setAttribute('muted', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+    });
+
+    if (!videosPlaying) {
+      const cleanups = videos.map((video) => {
+        video.pause();
+        video.autoplay = false;
+        const showFrame = () => {
+          try {
+            if (video.currentTime < 0.05) video.currentTime = 0.05;
+          } catch {
+            /* Seek can throw before metadata is ready. */
+          }
+          video.pause();
+        };
+        if (video.readyState >= 2) showFrame();
+        else video.addEventListener('loadeddata', showFrame, { once: true });
+        return () => video.removeEventListener('loadeddata', showFrame);
+      });
+      return () => cleanups.forEach((cleanup) => cleanup());
+    }
+
+    const tryPlay = (video) => {
+      const pending = video.play();
+      if (pending && typeof pending.catch === 'function') pending.catch(() => {});
+    };
+    const onReady = (event) => tryPlay(event.currentTarget);
+
+    videos.forEach((video) => {
+      video.addEventListener('loadedmetadata', onReady);
+      video.addEventListener('canplay', onReady);
+      tryPlay(video);
     });
 
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
-        entries.forEach((e) => {
-          const v = e.target;
-          if (e.isIntersecting) v.play().catch(() => {});
-          else if (!v.paused) v.pause();
+        entries.forEach((entry) => {
+          const video = entry.target;
+          if (entry.isIntersecting) tryPlay(video);
+          else if (!video.paused) video.pause();
         });
       },
       { threshold: 0.1 }
     );
-    videos.forEach((v) => visibilityObserver.observe(v));
+    videos.forEach((video) => visibilityObserver.observe(video));
 
     const resumeOnInteraction = () => {
-      videos.forEach((v) => v.play().catch(() => {}));
+      videos.forEach((video) => tryPlay(video));
     };
     document.addEventListener('touchstart', resumeOnInteraction, { once: true, passive: true });
     document.addEventListener('click', resumeOnInteraction, { once: true });
@@ -200,8 +305,12 @@ function App() {
       visibilityObserver.disconnect();
       document.removeEventListener('touchstart', resumeOnInteraction);
       document.removeEventListener('click', resumeOnInteraction);
+      videos.forEach((video) => {
+        video.removeEventListener('loadedmetadata', onReady);
+        video.removeEventListener('canplay', onReady);
+      });
     };
-  }, []);
+  }, [videosPlaying]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -225,12 +334,26 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (page !== 'home') return undefined;
+    const id = window.location.hash.replace(/^#/, '');
+    if (!id) return undefined;
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView();
+    }, 50);
+    return () => window.clearTimeout(timer);
+  }, [page]);
+
+  useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
   const scrollTo = (id) => {
     setMenuOpen(false);
+    if (page !== 'home') {
+      window.location.assign(hrefFor(`/#${id}`));
+      return;
+    }
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -245,9 +368,20 @@ function App() {
       </svg>
 
       {/* === NAVIGATION === */}
-      <header className={`rf-nav ${scrolled ? 'scrolled' : ''}`} data-testid="main-nav">
+      <header className={`rf-nav ${scrolled || page !== 'home' ? 'scrolled' : ''}`} data-testid="main-nav">
         <div className="nav-inner">
-          <button className="rf-logo" onClick={() => scrollTo('hero')} data-testid="logo" aria-label="RapidFix Home">
+          <button
+            className="rf-logo"
+            onClick={() => {
+              if (page !== 'home') {
+                window.location.assign(hrefFor('/'));
+                return;
+              }
+              scrollTo('hero');
+            }}
+            data-testid="logo"
+            aria-label="RapidFix Home"
+          >
             <span className="logo-rapid">RAPID</span>
             <span className="logo-fix">FIX</span>
           </button>
@@ -261,9 +395,9 @@ function App() {
 
           <button
             className="lang-toggle"
-            onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+            onClick={toggleLang}
             data-testid="lang-toggle"
-            aria-label="Toggle language"
+            aria-label={T.langLabel}
           >
             <Globe size={14} />
             <span>{lang === 'es' ? 'EN' : 'ES'}</span>
@@ -277,7 +411,7 @@ function App() {
             className="nav-hamburger"
             onClick={() => setMenuOpen(!menuOpen)}
             data-testid="hamburger-menu"
-            aria-label="Toggle menu"
+            aria-label={menuOpen ? T.menuOpen : T.menuClosed}
           >
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -288,7 +422,8 @@ function App() {
       <div className={`mobile-menu-overlay ${menuOpen ? 'open' : ''}`} data-testid="mobile-menu">
         <button
           className="mobile-lang-toggle"
-          onClick={() => setLang(lang === 'es' ? 'en' : 'es')}
+          onClick={toggleLang}
+          aria-label={T.langLabel}
           data-testid="mobile-lang-toggle"
         >
           <Globe size={16} /> {lang === 'es' ? 'English' : 'Español'}
@@ -305,6 +440,7 @@ function App() {
       </div>
 
       <WaterRipple>
+      {page === 'home' ? (
       <main>
         {/* === HERO === */}
         <section id="hero" className="hero-section" data-testid="hero-section">
@@ -313,7 +449,7 @@ function App() {
               ref={heroVideoRef}
               className="hero-video"
               src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260418_080021_d598092b-c4c2-4e53-8e46-94cf9064cd50.mp4"
-              autoPlay
+              autoPlay={videosPlaying}
               muted
               loop
               playsInline
@@ -468,7 +604,7 @@ function App() {
             ref={reviewsVideoRef}
             className="reviews-video"
             src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260306_074215_04640ca7-042c-45d6-bb56-58b1e8a42489.mp4"
-            autoPlay
+            autoPlay={videosPlaying}
             muted
             loop
             playsInline
@@ -490,7 +626,7 @@ function App() {
                   style={{ transitionDelay: `${i * 0.12}s` }}
                   data-testid={`review-card-${i}`}
                 >
-                  <div className="review-stars" aria-label="5 stars">
+                  <div className="review-stars" aria-label={T.stars}>
                     {Array(5).fill(0).map((_, j) => (
                       <Star key={j} size={16} fill="var(--rf-sun)" stroke="var(--rf-sun)" />
                     ))}
@@ -553,6 +689,9 @@ function App() {
           </div>
         </section>
       </main>
+      ) : (
+        <LegalPage kind={page} lang={lang} homeHref={hrefFor('/')} />
+      )}
 
       {/* === FOOTER === */}
       <footer id="contacto" className="rf-footer" data-testid="footer">
@@ -569,7 +708,7 @@ function App() {
             <h4>{T.footer.contact}</h4>
             <a href={PHONE_LINK}><Phone size={14} /> {PHONE}</a>
             <a href={WHATSAPP_LINK}><MessageCircle size={14} /> WhatsApp</a>
-            <a href="mailto:rapidfixpr@icloud.com"><MapPin size={14} /> rapidfixpr@icloud.com</a>
+            <a href={`mailto:${CONTACT_EMAIL}`}><MapPin size={14} /> {CONTACT_EMAIL}</a>
           </div>
 
           <div className="footer-areas" data-testid="footer-areas">
@@ -589,18 +728,34 @@ function App() {
           <div className="footer-social" data-testid="footer-social">
             <h4>{T.footer.follow}</h4>
             <div className="social-links">
-              <a href="#" aria-label="Facebook" data-testid="social-facebook"><Facebook size={20} /></a>
-              <a href="#" aria-label="Instagram" data-testid="social-instagram"><Instagram size={20} /></a>
               <a href={WHATSAPP_LINK} aria-label="WhatsApp" data-testid="social-whatsapp"><MessageCircle size={20} /></a>
             </div>
           </div>
         </div>
 
         <div className="footer-legal">
+          <nav className="footer-legal-nav" aria-label={T.footer.legalNav}>
+            <a href={hrefFor('/privacidad')} data-testid="footer-privacy">{T.footer.privacy}</a>
+            <a href={hrefFor('/terminos')} data-testid="footer-terms">{T.footer.terms}</a>
+          </nav>
           <p>{T.footer.legal}</p>
         </div>
       </footer>
       </WaterRipple>
+
+      {page === 'home' && (
+        <button
+          type="button"
+          className="video-control"
+          onClick={toggleVideos}
+          aria-pressed={videosPlaying}
+          aria-label={videosPlaying ? T.videoPauseLabel : T.videoPlayLabel}
+          data-testid="video-control"
+        >
+          {videosPlaying ? <Pause size={16} /> : <Play size={16} />}
+          <span>{videosPlaying ? T.videoPause : T.videoPlay}</span>
+        </button>
+      )}
 
       {/* === MOBILE STICKY CTA === */}
       <div className={`mobile-sticky-cta ${showMobileCta ? 'show' : ''}`} data-testid="mobile-sticky-cta">
