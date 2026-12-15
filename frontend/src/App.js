@@ -2,7 +2,7 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './App.css';
 import WaterRipple from './components/WaterRipple';
 import LegalPage from './LegalPage';
-import { CONTACT_EMAIL } from './legalContent';
+import { CONTACT_EMAIL, LEGAL_NAME, MAILING_ADDRESS } from './legalContent';
 import {
   Phone, MessageCircle, Clock, Shield, Zap, DollarSign,
   Wrench, Droplets, ArrowDownCircle, Database,
@@ -14,6 +14,8 @@ const PHONE = '939-268-8367';
 const PHONE_LINK = 'tel:9392688367';
 const WHATSAPP_LINK = 'https://wa.me/19392688367';
 const HERO_IMAGE = '/images/hero.jpg';
+// Real customer reviews are not on file yet. Flip this when they are.
+const SHOW_REVIEWS = false;
 
 function pageFromPath(pathname) {
   const path = (pathname || '/').replace(/\/+$/, '') || '/';
@@ -93,7 +95,8 @@ const txt = {
       contact: 'CONTACTO',
       areas: 'ÁREAS DE SERVICIO',
       follow: 'SÍGUENOS',
-      legal: '© 2026 RapidFix PR · Plomería Profesional · Licencia #6921',
+      legal: `© 2026 ${LEGAL_NAME}. · Plomería Profesional · Licencia #6921`,
+      mailLabel: 'Dirección postal',
       privacy: 'Privacidad',
       terms: 'Términos',
       legalNav: 'Información legal',
@@ -172,7 +175,8 @@ const txt = {
       contact: 'CONTACT',
       areas: 'SERVICE AREAS',
       follow: 'FOLLOW US',
-      legal: '© 2026 RapidFix PR · Professional Plumbing · License #6921',
+      legal: `© 2026 ${LEGAL_NAME}. · Professional Plumbing · License #6921`,
+      mailLabel: 'Mailing address',
       privacy: 'Privacy',
       terms: 'Terms',
       legalNav: 'Legal',
@@ -389,7 +393,9 @@ function App() {
           <nav className="nav-links" data-testid="nav-links">
             <button onClick={() => scrollTo('servicios')}>{T.nav.services}</button>
             <button onClick={() => scrollTo('diferencia')}>{T.nav.about}</button>
-            <button onClick={() => scrollTo('resenas')}>{T.nav.reviews}</button>
+            {SHOW_REVIEWS && (
+              <button onClick={() => scrollTo('resenas')}>{T.nav.reviews}</button>
+            )}
             <button onClick={() => scrollTo('contacto')}>{T.nav.contact}</button>
           </nav>
 
@@ -422,7 +428,10 @@ function App() {
       <div className={`mobile-menu-overlay ${menuOpen ? 'open' : ''}`} data-testid="mobile-menu">
         <button
           className="mobile-lang-toggle"
-          onClick={toggleLang}
+          onClick={() => {
+            toggleLang();
+            setMenuOpen(false);
+          }}
           aria-label={T.langLabel}
           data-testid="mobile-lang-toggle"
         >
@@ -431,7 +440,9 @@ function App() {
         <nav>
           <button onClick={() => scrollTo('servicios')}>{T.nav.services}</button>
           <button onClick={() => scrollTo('diferencia')}>{T.nav.about}</button>
-          <button onClick={() => scrollTo('resenas')}>{T.nav.reviews}</button>
+          {SHOW_REVIEWS && (
+            <button onClick={() => scrollTo('resenas')}>{T.nav.reviews}</button>
+          )}
           <button onClick={() => scrollTo('contacto')}>{T.nav.contact}</button>
         </nav>
         <a href={PHONE_LINK} className="mobile-menu-cta" data-testid="mobile-menu-cta">
@@ -514,6 +525,17 @@ function App() {
               </div>
             </div>
           </div>
+          <button
+            type="button"
+            className="video-control"
+            onClick={toggleVideos}
+            aria-pressed={videosPlaying}
+            aria-label={videosPlaying ? T.videoPauseLabel : T.videoPlayLabel}
+            data-testid="video-control"
+          >
+            {videosPlaying ? <Pause size={16} /> : <Play size={16} />}
+            <span>{videosPlaying ? T.videoPause : T.videoPlay}</span>
+          </button>
         </section>
 
         {/* === TRUST BAR === */}
@@ -599,6 +621,7 @@ function App() {
         </section>
 
         {/* === REVIEWS === */}
+        {SHOW_REVIEWS && (
         <section id="resenas" className="reviews-section" data-testid="reviews-section">
           <video
             ref={reviewsVideoRef}
@@ -644,6 +667,7 @@ function App() {
             </div>
           </div>
         </section>
+        )}
 
         {/* === ABOUT === */}
         <section id="nosotros" className="about-section" data-testid="about-section">
@@ -709,6 +733,10 @@ function App() {
             <a href={PHONE_LINK}><Phone size={14} /> {PHONE}</a>
             <a href={WHATSAPP_LINK}><MessageCircle size={14} /> WhatsApp</a>
             <a href={`mailto:${CONTACT_EMAIL}`}><MapPin size={14} /> {CONTACT_EMAIL}</a>
+            <p className="footer-address">
+              <span>{T.footer.mailLabel}</span>
+              {MAILING_ADDRESS}
+            </p>
           </div>
 
           <div className="footer-areas" data-testid="footer-areas">
@@ -742,20 +770,6 @@ function App() {
         </div>
       </footer>
       </WaterRipple>
-
-      {page === 'home' && (
-        <button
-          type="button"
-          className="video-control"
-          onClick={toggleVideos}
-          aria-pressed={videosPlaying}
-          aria-label={videosPlaying ? T.videoPauseLabel : T.videoPlayLabel}
-          data-testid="video-control"
-        >
-          {videosPlaying ? <Pause size={16} /> : <Play size={16} />}
-          <span>{videosPlaying ? T.videoPause : T.videoPlay}</span>
-        </button>
-      )}
 
       {/* === MOBILE STICKY CTA === */}
       <div className={`mobile-sticky-cta ${showMobileCta ? 'show' : ''}`} data-testid="mobile-sticky-cta">

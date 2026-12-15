@@ -1,4 +1,6 @@
 export const CONTACT_EMAIL = 'rapidfixpr@icloud.com';
+export const LEGAL_NAME = 'Rapidfix PR LLC';
+export const MAILING_ADDRESS = 'PO BOX 366872, San Juan, PR 00936';
 
 const updated = '2026-12-15';
 
@@ -10,7 +12,7 @@ export const legalCopy = {
       back: 'Volver al inicio',
       updated: `Última actualización: ${updated}`,
       intro: [
-        'RapidFix te explica aquí, en palabras simples, qué pasa con la información cuando visitas este sitio.',
+        `${LEGAL_NAME} te explica aquí, en palabras simples, qué pasa con la información cuando visitas este sitio.`,
       ],
       sections: [
         {
@@ -30,6 +32,7 @@ export const legalCopy = {
           heading: 'Cómo nos contactas',
           paragraphs: [
             'El contacto es por teléfono, por WhatsApp o por correo. Usamos tu teléfono, tu mensaje o tu correo solo para responder y atender lo que nos pides.',
+            `La dirección postal de ${LEGAL_NAME} es ${MAILING_ADDRESS}.`,
           ],
         },
         {
@@ -38,7 +41,7 @@ export const legalCopy = {
             'Estos son los servicios de terceros que pueden recibir datos cuando usas el sitio:',
           ],
           list: [
-            'WhatsApp y Meta. Si tocas WhatsApp, sales de este sitio. Meta, la empresa detrás de WhatsApp, recibe esa conversación según sus propias reglas. RapidFix usa el mensaje solo para responder y hacer el trabajo.',
+            `WhatsApp y Meta. Si tocas WhatsApp, sales de este sitio. Meta, la empresa detrás de WhatsApp, recibe esa conversación según sus propias reglas. ${LEGAL_NAME} usa el mensaje solo para responder y hacer el trabajo.`,
             'Vercel. Este sitio está alojado en Vercel. Vercel puede guardar registros técnicos, como la dirección IP, el navegador, la hora y la página pedida, para operar y proteger el sitio.',
             'Amazon CloudFront. Los videos de fondo se sirven desde CloudFront. Tu navegador pide esos videos directamente a esa red.',
           ],
@@ -47,6 +50,7 @@ export const legalCopy = {
           heading: 'Preguntas de privacidad',
           paragraphs: [
             'Si tienes una pregunta sobre esta política, escríbenos.',
+            `Dirección postal: ${MAILING_ADDRESS}.`,
           ],
           email: true,
         },
@@ -58,7 +62,7 @@ export const legalCopy = {
       back: 'Back to home',
       updated: `Last updated: ${updated}`,
       intro: [
-        'RapidFix explains here, in plain words, what happens to information when you visit this site.',
+        `${LEGAL_NAME} explains here, in plain words, what happens to information when you visit this site.`,
       ],
       sections: [
         {
@@ -78,6 +82,7 @@ export const legalCopy = {
           heading: 'How you contact us',
           paragraphs: [
             'Contact is by phone, WhatsApp, or email. We use your phone number, message, or email only to answer you and take care of the request.',
+            `The mailing address for ${LEGAL_NAME} is ${MAILING_ADDRESS}.`,
           ],
         },
         {
@@ -86,7 +91,7 @@ export const legalCopy = {
             'These are the third parties that may receive data when you use the site:',
           ],
           list: [
-            'WhatsApp and Meta. If you tap WhatsApp, you leave this site. Meta, the company behind WhatsApp, receives that conversation under its own rules. RapidFix uses the message only to answer you and do the work.',
+            `WhatsApp and Meta. If you tap WhatsApp, you leave this site. Meta, the company behind WhatsApp, receives that conversation under its own rules. ${LEGAL_NAME} uses the message only to answer you and do the work.`,
             'Vercel. This site is hosted on Vercel. Vercel may keep technical logs, such as IP address, browser, time, and the page requested, to run and protect the site.',
             'Amazon CloudFront. The background videos are served from CloudFront. Your browser requests those videos directly from that network.',
           ],
@@ -95,6 +100,7 @@ export const legalCopy = {
           heading: 'Privacy questions',
           paragraphs: [
             'If you have a question about this policy, email us.',
+            `Mailing address: ${MAILING_ADDRESS}.`,
           ],
           email: true,
         },
@@ -108,13 +114,13 @@ export const legalCopy = {
       back: 'Volver al inicio',
       updated: `Última actualización: ${updated}`,
       intro: [
-        'Estos términos aplican cuando contratas a RapidFix para plomería y reparaciones en Puerto Rico.',
+        `Estos términos aplican cuando contratas a ${LEGAL_NAME} para plomería y reparaciones en Puerto Rico.`,
       ],
       sections: [
         {
           heading: 'Servicios',
           paragraphs: [
-            'RapidFix ofrece plomería y reparaciones en Puerto Rico. Eso incluye emergencias, fugas, tuberías, calentadores de agua, drenajes y sistemas de cisterna. El trabajo concreto queda descrito en el estimado.',
+            `${LEGAL_NAME} ofrece plomería y reparaciones en Puerto Rico. Eso incluye emergencias, fugas, tuberías, calentadores de agua, drenajes y sistemas de cisterna. El trabajo concreto queda descrito en el estimado.`,
           ],
         },
         {
@@ -126,7 +132,7 @@ export const legalCopy = {
         {
           heading: 'Hora de llegada',
           paragraphs: [
-            'La hora de llegada es una meta. No es una garantía, salvo que RapidFix la confirme por escrito.',
+            `La hora de llegada es una meta. No es una garantía, salvo que ${LEGAL_NAME} la confirme por escrito.`,
           ],
         },
         {
@@ -140,7 +146,7 @@ export const legalCopy = {
         {
           heading: 'Límite de responsabilidad',
           paragraphs: [
-            'RapidFix responde por el trabajo acordado en el estimado. No respondemos por daños indirectos, por problemas que ya existían en la propiedad y que no eran parte del trabajo, ni por retrasos causados por el clima, por no poder entrar a la propiedad o por falta de materiales.',
+            `${LEGAL_NAME} responde por el trabajo acordado en el estimado. No respondemos por daños indirectos, por problemas que ya existían en la propiedad y que no eran parte del trabajo, ni por retrasos causados por el clima, por no poder entrar a la propiedad o por falta de materiales.`,
             'Nada en estos términos limita una responsabilidad que la ley de Puerto Rico no permita limitar.',
           ],
         },
@@ -154,6 +160,7 @@ export const legalCopy = {
           heading: 'Contacto',
           paragraphs: [
             'Preguntas sobre estos términos:',
+            `Dirección postal: ${MAILING_ADDRESS}.`,
           ],
           email: true,
         },
@@ -165,13 +172,13 @@ export const legalCopy = {
       back: 'Back to home',
       updated: `Last updated: ${updated}`,
       intro: [
-        'These terms apply when you hire RapidFix for plumbing and repairs in Puerto Rico.',
+        `These terms apply when you hire ${LEGAL_NAME} for plumbing and repairs in Puerto Rico.`,
       ],
       sections: [
         {
           heading: 'Services',
           paragraphs: [
-            'RapidFix provides plumbing and repair services in Puerto Rico. That includes emergencies, leaks, pipes, water heaters, drains, and cistern systems. The specific job is described in the estimate.',
+            `${LEGAL_NAME} provides plumbing and repair services in Puerto Rico. That includes emergencies, leaks, pipes, water heaters, drains, and cistern systems. The specific job is described in the estimate.`,
           ],
         },
         {
@@ -183,7 +190,7 @@ export const legalCopy = {
         {
           heading: 'Arrival time',
           paragraphs: [
-            'Arrival time is a goal. It is not a guarantee unless RapidFix confirms it in writing.',
+            `Arrival time is a goal. It is not a guarantee unless ${LEGAL_NAME} confirms it in writing.`,
           ],
         },
         {
@@ -197,7 +204,7 @@ export const legalCopy = {
         {
           heading: 'Limit of liability',
           paragraphs: [
-            'RapidFix is responsible for the work agreed in the estimate. We are not responsible for indirect damages, for problems that were already in the property and were not part of the job, or for delays caused by weather, by being unable to access the property, or by a lack of materials.',
+            `${LEGAL_NAME} is responsible for the work agreed in the estimate. We are not responsible for indirect damages, for problems that were already in the property and were not part of the job, or for delays caused by weather, by being unable to access the property, or by a lack of materials.`,
             'Nothing in these terms limits liability that Puerto Rico law does not allow us to limit.',
           ],
         },
@@ -211,6 +218,7 @@ export const legalCopy = {
           heading: 'Contact',
           paragraphs: [
             'Questions about these terms:',
+            `Mailing address: ${MAILING_ADDRESS}.`,
           ],
           email: true,
         },

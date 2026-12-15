@@ -995,6 +995,21 @@
   color: var(--rf-white);
 }
 
+.footer-address {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  color: rgba(250, 250, 248, 0.92);
+  margin: 4px 0 0;
+}
+
+.footer-address span {
+  display: block;
+  font-weight: 600;
+  color: var(--rf-white);
+  margin-bottom: 2px;
+}
+
 .footer-areas ul {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1463,10 +1478,10 @@
 
 /* --- BACKGROUND VIDEO CONTROL --- */
 .video-control {
-  position: fixed;
-  z-index: 110;
+  position: absolute;
+  z-index: 4;
   left: 16px;
-  bottom: 16px;
+  bottom: 20px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1479,12 +1494,14 @@
   font-weight: 600;
 }
 
-/* --- FOCUS STATES --- */
+/* White ring reads on dark and orange. Storm ring reads on light. Yellow outline sits outside both. */
 .rf-app a:focus-visible,
 .rf-app button:focus-visible {
-  outline: 3px solid var(--rf-storm);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--rf-white);
+  outline: 3px solid var(--rf-sun);
+  outline-offset: 7px;
+  box-shadow: 0 0 0 4px var(--rf-white), 0 0 0 7px var(--rf-storm);
+  /* Several controls use transition: all, which fades this ring in. Show it at once. */
+  transition: none;
 }
 
 /* Safe area for mobile bottom bar */
@@ -1499,9 +1516,5 @@
 
   .legal-page {
     padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .video-control {
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 }
