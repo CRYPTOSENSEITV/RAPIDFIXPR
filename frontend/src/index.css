@@ -1,4 +1,73 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@1&display=swap');
+/* Self-hosted faces. DM Sans roman is a variable font (wght 100–1000, opsz 9–40). */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/bebas-neue-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin Bebas Neue is preloaded from /fonts in public/index.html. */
+@font-face {
+  font-family: 'DM Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/dm-sans-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/dm-sans-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url('./fonts/dm-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* latin DM Sans is preloaded from /fonts in public/index.html. */
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/instrument-serif-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Metric-matched fallbacks. Overrides are tuned to Liberation Sans / Serif,
+   which match Arial and Times New Roman. */
+@font-face {
+  font-family: 'Bebas Neue Fallback';
+  src: local('Liberation Sans'), local('Arial');
+  size-adjust: 57.45%;
+  ascent-override: 156.66%;
+  descent-override: 52.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans Fallback';
+  src: local('Liberation Sans'), local('Arial');
+  size-adjust: 107.7%;
+  ascent-override: 92.11%;
+  descent-override: 28.78%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  font-style: italic;
+  src: local('Liberation Serif'), local('Times New Roman');
+  size-adjust: 92.59%;
+  ascent-override: 106.92%;
+  descent-override: 33.48%;
+  line-gap-override: 0%;
+}
 
 @tailwind base;
 @tailwind components;
@@ -8,11 +77,14 @@
   --rf-ocean: #0A5E73;
   --rf-storm: #0D3B4F;
   --rf-flame: #E85D26;
+  /* White (#FFFFFF) on this orange is 5.41:1. Off-white #FAFAF8 is 5.18:1. */
+  --rf-flame-bg: #B8441A;
+  --rf-flame-bg-hover: #9C3A16;
   --rf-sun: #F5A623;
   --rf-white: #FAFAF8;
   --rf-cement: #E8E4DD;
   --rf-graphite: #2D2D2D;
-  --rf-steel: #6B7B82;
+  --rf-steel: #546066;
   --nav-height: 64px;
 }
 
@@ -28,7 +100,7 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-weight: 400;
   font-size: 15px;
   line-height: 1.7;
@@ -64,6 +136,6 @@ img { max-width: 100%; display: block; }
 
 /* Selection */
 ::selection {
-  background: var(--rf-flame);
+  background: var(--rf-flame-bg);
   color: var(--rf-white);
 }
