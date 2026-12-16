@@ -418,6 +418,8 @@ function App() {
             onClick={() => setMenuOpen(!menuOpen)}
             data-testid="hamburger-menu"
             aria-label={menuOpen ? T.menuOpen : T.menuClosed}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
           >
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
@@ -425,7 +427,12 @@ function App() {
       </header>
 
       {/* === MOBILE MENU === */}
-      <div className={`mobile-menu-overlay ${menuOpen ? 'open' : ''}`} data-testid="mobile-menu">
+      <div
+        id="mobile-menu"
+        className={`mobile-menu-overlay ${menuOpen ? 'open' : ''}`}
+        data-testid="mobile-menu"
+        inert={!menuOpen ? true : undefined}
+      >
         <button
           className="mobile-lang-toggle"
           onClick={() => {
