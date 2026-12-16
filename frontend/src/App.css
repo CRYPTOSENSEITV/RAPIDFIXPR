@@ -42,7 +42,7 @@
 }
 
 .rf-logo {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 28px;
   letter-spacing: 3px;
   display: flex;
@@ -60,7 +60,7 @@
 }
 
 .nav-links button {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   font-weight: 500;
   color: var(--rf-white);
@@ -92,7 +92,7 @@
   display: none;
   align-items: center;
   gap: 8px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 16px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -117,7 +117,7 @@
   display: none;
   align-items: center;
   gap: 5px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
@@ -138,7 +138,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   font-weight: 500;
   color: var(--rf-sun);
@@ -186,7 +186,7 @@
 }
 
 .mobile-menu-overlay nav button {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 36px;
   letter-spacing: 4px;
   color: var(--rf-white);
@@ -202,7 +202,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 22px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -307,7 +307,7 @@
 }
 
 .hero-overline {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 12px;
   letter-spacing: 4px;
   color: var(--rf-sun);
@@ -315,7 +315,7 @@
 }
 
 .hero-headline {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 48px;
   line-height: 1;
   color: var(--rf-white);
@@ -324,7 +324,7 @@
 }
 
 .hero-headline em {
-  font-family: 'Instrument Serif', serif;
+  font-family: 'Instrument Serif', 'Instrument Serif Fallback', serif;
   font-style: italic;
   color: var(--rf-flame);
   letter-spacing: 0;
@@ -332,7 +332,7 @@
 }
 
 .hero-sub {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 15px;
   color: rgba(250, 250, 248, 0.95);
   max-width: 560px;
@@ -368,6 +368,7 @@
 .hero-image {
   width: 100%;
   height: auto;
+  aspect-ratio: 1 / 1;
   display: block;
   position: relative;
   z-index: 1;
@@ -390,7 +391,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 18px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -410,7 +411,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 18px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -428,7 +429,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 18px;
   letter-spacing: 2px;
   color: var(--rf-flame-bg);
@@ -447,7 +448,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 18px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -480,14 +481,14 @@
 }
 
 .badge-num {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 32px;
   line-height: 1;
   color: var(--rf-storm);
 }
 
 .badge-unit {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 12px;
   letter-spacing: 3px;
   color: var(--rf-storm);
@@ -518,7 +519,7 @@
   align-items: center;
   gap: 10px;
   color: var(--rf-white);
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -538,7 +539,7 @@
 }
 
 .section-overline {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 12px;
   letter-spacing: 4px;
   color: var(--rf-steel);
@@ -546,7 +547,7 @@
 }
 
 .section-headline {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 36px;
   line-height: 1.05;
   color: var(--rf-storm);
@@ -555,7 +556,7 @@
 }
 
 .section-headline em {
-  font-family: 'Instrument Serif', serif;
+  font-family: 'Instrument Serif', 'Instrument Serif Fallback', serif;
   font-style: italic;
   color: var(--rf-flame-bg);
   letter-spacing: 0;
@@ -637,7 +638,7 @@
 }
 
 .service-name {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 18px;
   font-weight: 600;
   color: var(--rf-storm);
@@ -645,7 +646,7 @@
 }
 
 .service-desc {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   color: var(--rf-steel);
   line-height: 1.6;
@@ -702,7 +703,7 @@
 }
 
 .diff-number {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 140px;
   line-height: 0.85;
   color: var(--rf-storm);
@@ -710,7 +711,7 @@
 }
 
 .diff-label {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 28px;
   letter-spacing: 6px;
   color: var(--rf-flame);
@@ -718,7 +719,7 @@
 }
 
 .diff-sublabel {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 2px;
@@ -736,7 +737,7 @@
 }
 
 .diff-text {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 15px;
   color: var(--rf-graphite);
   line-height: 1.7;
@@ -745,109 +746,6 @@
 
 .diff-copy .btn-flame {
   margin-top: 8px;
-}
-
-/* --- REVIEWS --- */
-.reviews-section {
-  background: var(--rf-storm);
-  padding: 80px 0;
-  position: relative;
-  overflow: hidden;
-}
-
-.reviews-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  opacity: 0.22;
-  transform: translateY(-10%);
-  height: 120%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.reviews-section .section-container {
-  position: relative;
-  z-index: 1;
-}
-
-.reviews-section .section-overline {
-  color: rgba(250, 250, 248, 0.92);
-}
-
-.reviews-section .section-headline em {
-  color: var(--rf-flame);
-}
-
-.reviews-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
-  margin-bottom: 40px;
-}
-
-.review-card {
-  background: rgba(13, 59, 79, 0.92);
-  border: 1px solid rgba(250, 250, 248, 0.16);
-  padding: 28px 24px;
-  position: relative;
-}
-
-.review-card::before {
-  content: '\201C';
-  font-family: 'Instrument Serif', serif;
-  font-size: 64px;
-  color: var(--rf-flame);
-  opacity: 0.3;
-  position: absolute;
-  top: 8px;
-  left: 16px;
-  line-height: 1;
-}
-
-.review-stars {
-  display: flex;
-  gap: 3px;
-  margin-bottom: 16px;
-}
-
-.review-text {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 15px;
-  font-style: italic;
-  color: rgba(250, 250, 248, 0.85);
-  line-height: 1.7;
-  margin-bottom: 20px;
-  position: relative;
-  z-index: 1;
-}
-
-.review-author {
-  font-family: 'DM Sans', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--rf-sun);
-}
-
-.review-author span {
-  color: rgba(250, 250, 248, 0.86);
-  font-weight: 400;
-}
-
-.google-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: 'DM Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--rf-white);
-  background: rgba(13, 59, 79, 0.92);
-  padding: 12px 20px;
-  border: 1px solid rgba(250, 250, 248, 0.24);
 }
 
 /* --- ABOUT --- */
@@ -881,7 +779,7 @@
 }
 
 .about-text {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 15px;
   color: var(--rf-graphite);
   line-height: 1.7;
@@ -889,7 +787,7 @@
 }
 
 .about-tagline {
-  font-family: 'Instrument Serif', serif;
+  font-family: 'Instrument Serif', 'Instrument Serif Fallback', serif;
   font-style: italic;
   font-size: 20px;
   color: var(--rf-storm);
@@ -926,7 +824,7 @@
 }
 
 .emergency-headline {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 40px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -935,7 +833,7 @@
 }
 
 .emergency-sub {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 16px;
   color: var(--rf-white);
   margin-bottom: 32px;
@@ -969,14 +867,14 @@
 }
 
 .footer-tagline {
-  font-family: 'Instrument Serif', serif;
+  font-family: 'Instrument Serif', 'Instrument Serif Fallback', serif;
   font-style: italic;
   font-size: 16px;
   color: rgba(250, 250, 248, 0.86);
 }
 
 .rf-footer h4 {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 14px;
   letter-spacing: 3px;
   color: var(--rf-sun);
@@ -987,7 +885,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   color: rgba(250, 250, 248, 0.7);
   margin-bottom: 10px;
@@ -999,7 +897,7 @@
 }
 
 .footer-address {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   line-height: 1.45;
   color: rgba(250, 250, 248, 0.92);
@@ -1020,7 +918,7 @@
 }
 
 .footer-areas li {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 13px;
   color: rgba(250, 250, 248, 0.6);
 }
@@ -1053,7 +951,7 @@
 }
 
 .footer-legal-nav a {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   font-weight: 600;
   color: var(--rf-white);
@@ -1066,7 +964,7 @@
 }
 
 .footer-legal p {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 12px;
   color: rgba(250, 250, 248, 0.86);
 }
@@ -1093,7 +991,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 16px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -1107,7 +1005,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 16px;
   letter-spacing: 2px;
   color: var(--rf-white);
@@ -1275,11 +1173,6 @@
     font-size: 32px;
   }
 
-  .reviews-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-
   .about-grid {
     flex-direction: row;
     align-items: center;
@@ -1381,7 +1274,6 @@
   }
 
   .difference-section,
-  .reviews-section,
   .about-section {
     padding: 120px 0;
   }
@@ -1418,7 +1310,7 @@
 .legal-back {
   display: inline-flex;
   align-items: center;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 15px;
   font-weight: 600;
   color: var(--rf-ocean);
@@ -1441,7 +1333,7 @@
 }
 
 .legal-updated {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   font-weight: 600;
   color: var(--rf-graphite);
@@ -1449,7 +1341,7 @@
 }
 
 .legal-page h2 {
-  font-family: 'Bebas Neue', sans-serif;
+  font-family: 'Bebas Neue', 'Bebas Neue Fallback', sans-serif;
   font-size: 26px;
   letter-spacing: 1px;
   color: var(--rf-storm);
@@ -1459,7 +1351,7 @@
 
 .legal-text,
 .legal-page li {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 16px;
   line-height: 1.7;
   color: var(--rf-graphite);
@@ -1492,7 +1384,7 @@
   background: var(--rf-storm);
   color: var(--rf-white);
   border: 2px solid var(--rf-white);
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
   font-size: 14px;
   font-weight: 600;
 }

@@ -2,11 +2,11 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './App.css';
 import WaterRipple from './components/WaterRipple';
 import LegalPage from './LegalPage';
-import { CONTACT_EMAIL, LEGAL_NAME, MAILING_ADDRESS } from './legalContent';
+import { CONTACT_EMAIL, LEGAL_NAME, MAILING_ADDRESS, legalCopy } from './legalContent';
 import {
   Phone, MessageCircle, Clock, Shield, Zap, DollarSign,
   Wrench, Droplets, ArrowDownCircle, Database,
-  AlertTriangle, Star, MapPin, Pause, Play,
+  AlertTriangle, MapPin, Pause, Play,
   Menu, X, Thermometer, Globe
 } from 'lucide-react';
 
@@ -14,14 +14,24 @@ const PHONE = '939-268-8367';
 const PHONE_LINK = 'tel:9392688367';
 const WHATSAPP_LINK = 'https://wa.me/19392688367';
 const HERO_IMAGE = '/images/hero.jpg';
-// Real customer reviews are not on file yet. Flip this when they are.
-const SHOW_REVIEWS = false;
+const HOME_TITLE = 'RapidFix PR';
+const HOME_DESCRIPTION = 'RapidFix PR — 24/7 emergency plumbing in Puerto Rico. Fast. Reliable. From here.';
+
+function normalizePath(pathname) {
+  return (pathname || '/').replace(/\/+$/, '') || '/';
+}
 
 function pageFromPath(pathname) {
-  const path = (pathname || '/').replace(/\/+$/, '') || '/';
+  const path = normalizePath(pathname);
   if (path === '/privacidad' || path === '/privacy') return 'privacy';
   if (path === '/terminos' || path === '/terms') return 'terms';
   return 'home';
+}
+
+function defaultLangForPath(pathname) {
+  const path = normalizePath(pathname);
+  if (path === '/privacy' || path === '/terms') return 'en';
+  return 'es';
 }
 
 function prefersReducedMotion() {
@@ -32,7 +42,7 @@ const serviceIcons = [<AlertTriangle />, <Droplets />, <Wrench />, <Thermometer 
 
 const txt = {
   es: {
-    nav: { services: 'Servicios', about: 'Sobre Nosotros', reviews: 'Reseñas', contact: 'Contacto', callNow: 'Llama Ahora' },
+    nav: { services: 'Servicios', about: 'Sobre Nosotros', contact: 'Contacto', callNow: 'Llama Ahora' },
     hero: {
       overline: 'PLOMERÍA PROFESIONAL — PUERTO RICO',
       h1a: 'CUANDO EL AGUA SUBE,',
@@ -66,17 +76,6 @@ const txt = {
       p2: 'Precios transparentes — ves el costo antes de empezar. Sin sorpresas, sin cargos ocultos. Y con experiencia real en los retos únicos de la isla: corrosión por salitre, tuberías antiguas, sistemas de cisterna, y reconstrucción post-huracán.',
       imgAlt: 'Plomero reparando tuberías de cobre en un hogar de Puerto Rico',
     },
-    reviews: {
-      overline: 'LO QUE DICEN NUESTROS CLIENTES',
-      h2: 'CONFIANZA',
-      h2em: 'comprobada.',
-      badge: '4.9 en Google Reviews',
-      items: [
-        { text: 'Llamé a las 11 de la noche con una tubería rota y llegaron en 30 minutos. Profesionales de verdad. Los recomiendo a todo el mundo.', name: 'María R.', location: 'Bayamón' },
-        { text: 'Precio justo, trabajo limpio, y me explicaron todo antes de empezar. Por fin un plomero en quien puedo confiar.', name: 'Carlos M.', location: 'San Juan' },
-        { text: 'Después del huracán, RapidFix fue la única compañía que contestó. Nos arreglaron la cisterna y las tuberías en un día.', name: 'Ana L.', location: 'Caguas' },
-      ],
-    },
     about: {
       overline: 'NUESTRA HISTORIA',
       h2: 'DE AQUÍ.',
@@ -95,13 +94,12 @@ const txt = {
       contact: 'CONTACTO',
       areas: 'ÁREAS DE SERVICIO',
       follow: 'SÍGUENOS',
-      legal: `© 2026 ${LEGAL_NAME}. · Plomería Profesional · Licencia #6921`,
+      legal: `© 2026 ${LEGAL_NAME} · Plomería Profesional · Licencia #6921`,
       mailLabel: 'Dirección postal',
       privacy: 'Privacidad',
       terms: 'Términos',
       legalNav: 'Información legal',
     },
-    stars: '5 estrellas',
     videoPause: 'Pausar',
     videoPlay: 'Reproducir',
     videoPauseLabel: 'Pausar videos de fondo',
@@ -112,7 +110,7 @@ const txt = {
     mobileCta: 'Llama Ahora',
   },
   en: {
-    nav: { services: 'Services', about: 'About Us', reviews: 'Reviews', contact: 'Contact', callNow: 'Call Now' },
+    nav: { services: 'Services', about: 'About Us', contact: 'Contact', callNow: 'Call Now' },
     hero: {
       overline: 'PROFESSIONAL PLUMBING — PUERTO RICO',
       h1a: 'WHEN THE WATER RISES,',
@@ -146,17 +144,6 @@ const txt = {
       p2: "Transparent pricing — you see the cost before we start. No surprises, no hidden fees. And with real experience in the island's unique challenges: salt-air corrosion, legacy pipes, cistern systems, and post-hurricane rebuilds.",
       imgAlt: 'Plumber repairing copper pipes in a Puerto Rico home',
     },
-    reviews: {
-      overline: 'WHAT OUR CLIENTS SAY',
-      h2: 'PROVEN',
-      h2em: 'Trust.',
-      badge: '4.9 on Google Reviews',
-      items: [
-        { text: 'I called at 11 PM with a burst pipe and they arrived in 30 minutes. True professionals. I recommend them to everyone.', name: 'María R.', location: 'Bayamón' },
-        { text: 'Fair price, clean work, and they explained everything before starting. Finally a plumber I can trust.', name: 'Carlos M.', location: 'San Juan' },
-        { text: 'After the hurricane, RapidFix was the only company that answered. They fixed our cistern and pipes in one day.', name: 'Ana L.', location: 'Caguas' },
-      ],
-    },
     about: {
       overline: 'OUR STORY',
       h2: 'FROM HERE.',
@@ -175,13 +162,12 @@ const txt = {
       contact: 'CONTACT',
       areas: 'SERVICE AREAS',
       follow: 'FOLLOW US',
-      legal: `© 2026 ${LEGAL_NAME}. · Professional Plumbing · License #6921`,
+      legal: `© 2026 ${LEGAL_NAME} · Professional Plumbing · License #6921`,
       mailLabel: 'Mailing address',
       privacy: 'Privacy',
       terms: 'Terms',
       legalNav: 'Legal',
     },
-    stars: '5 stars',
     videoPause: 'Pause',
     videoPlay: 'Play',
     videoPauseLabel: 'Pause background videos',
@@ -199,11 +185,11 @@ function App() {
   const [showMobileCta, setShowMobileCta] = useState(false);
   const [lang, setLang] = useState(() => {
     const value = new URLSearchParams(window.location.search).get('lang');
-    return value === 'en' ? 'en' : 'es';
+    if (value === 'en' || value === 'es') return value;
+    return defaultLangForPath(window.location.pathname);
   });
   const [videosPlaying, setVideosPlaying] = useState(() => !prefersReducedMotion());
   const heroVideoRef = useRef(null);
-  const reviewsVideoRef = useRef(null);
   const page = pageFromPath(window.location.pathname);
 
   const T = txt[lang];
@@ -220,8 +206,8 @@ function App() {
   const toggleLang = () => {
     const next = lang === 'es' ? 'en' : 'es';
     const url = new URL(window.location.href);
-    if (next === 'en') url.searchParams.set('lang', 'en');
-    else url.searchParams.delete('lang');
+    if (next === defaultLangForPath(url.pathname)) url.searchParams.delete('lang');
+    else url.searchParams.set('lang', next);
     window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
     setLang(next);
   };
@@ -236,6 +222,15 @@ function App() {
   }, [lang]);
 
   useEffect(() => {
+    const meta = document.querySelector('meta[name="description"]');
+    const isLegal = page === 'privacy' || page === 'terms';
+    document.title = isLegal ? legalCopy[page][lang].metaTitle : HOME_TITLE;
+    if (meta) {
+      meta.setAttribute('content', isLegal ? legalCopy[page][lang].metaDescription : HOME_DESCRIPTION);
+    }
+  }, [page, lang]);
+
+  useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onChange = () => {
       if (mq.matches) setVideosPlaying(false);
@@ -245,7 +240,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const videos = [heroVideoRef.current, reviewsVideoRef.current].filter(Boolean);
+    const videos = [heroVideoRef.current].filter(Boolean);
     if (videos.length === 0) return undefined;
 
     videos.forEach((video) => {
@@ -393,9 +388,6 @@ function App() {
           <nav className="nav-links" data-testid="nav-links">
             <button onClick={() => scrollTo('servicios')}>{T.nav.services}</button>
             <button onClick={() => scrollTo('diferencia')}>{T.nav.about}</button>
-            {SHOW_REVIEWS && (
-              <button onClick={() => scrollTo('resenas')}>{T.nav.reviews}</button>
-            )}
             <button onClick={() => scrollTo('contacto')}>{T.nav.contact}</button>
           </nav>
 
@@ -447,9 +439,6 @@ function App() {
         <nav>
           <button onClick={() => scrollTo('servicios')}>{T.nav.services}</button>
           <button onClick={() => scrollTo('diferencia')}>{T.nav.about}</button>
-          {SHOW_REVIEWS && (
-            <button onClick={() => scrollTo('resenas')}>{T.nav.reviews}</button>
-          )}
           <button onClick={() => scrollTo('contacto')}>{T.nav.contact}</button>
         </nav>
         <a href={PHONE_LINK} className="mobile-menu-cta" data-testid="mobile-menu-cta">
@@ -472,6 +461,8 @@ function App() {
               loop
               playsInline
               preload="auto"
+              width="1280"
+              height="720"
               disablePictureInPicture
               disableRemotePlayback
             />
@@ -522,6 +513,8 @@ function App() {
                   src={HERO_IMAGE}
                   alt={T.hero.heroAlt}
                   className="hero-image"
+                  width="1024"
+                  height="1024"
                   data-testid="hero-image"
                 />
                 <div className="hero-image-accent" aria-hidden="true"></div>
@@ -626,55 +619,6 @@ function App() {
             </div>
           </div>
         </section>
-
-        {/* === REVIEWS === */}
-        {SHOW_REVIEWS && (
-        <section id="resenas" className="reviews-section" data-testid="reviews-section">
-          <video
-            ref={reviewsVideoRef}
-            className="reviews-video"
-            src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260306_074215_04640ca7-042c-45d6-bb56-58b1e8a42489.mp4"
-            autoPlay={videosPlaying}
-            muted
-            loop
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            disableRemotePlayback
-            aria-hidden="true"
-          />
-          <div className="section-container">
-            <p className="section-overline reveal">{T.reviews.overline}</p>
-            <h2 className="section-headline reveal" style={{ color: 'var(--rf-white)' }}>
-              {T.reviews.h2} <em>{T.reviews.h2em}</em>
-            </h2>
-            <div className="reviews-grid">
-              {T.reviews.items.map((r, i) => (
-                <div
-                  className="review-card reveal"
-                  key={i}
-                  style={{ transitionDelay: `${i * 0.12}s` }}
-                  data-testid={`review-card-${i}`}
-                >
-                  <div className="review-stars" aria-label={T.stars}>
-                    {Array(5).fill(0).map((_, j) => (
-                      <Star key={j} size={16} fill="var(--rf-sun)" stroke="var(--rf-sun)" />
-                    ))}
-                  </div>
-                  <p className="review-text">&ldquo;{r.text}&rdquo;</p>
-                  <p className="review-author">
-                    — {r.name}, <span>{r.location}</span>
-                  </p>
-                </div>
-              ))}
-            </div>
-            <div className="google-badge reveal" data-testid="google-badge">
-              <Star size={20} fill="var(--rf-sun)" stroke="var(--rf-sun)" />
-              <span>{T.reviews.badge}</span>
-            </div>
-          </div>
-        </section>
-        )}
 
         {/* === ABOUT === */}
         <section id="nosotros" className="about-section" data-testid="about-section">

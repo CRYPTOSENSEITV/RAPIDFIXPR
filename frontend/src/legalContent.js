@@ -1,5 +1,5 @@
 export const CONTACT_EMAIL = 'rapidfixpr@icloud.com';
-export const LEGAL_NAME = 'Rapidfix PR LLC';
+export const LEGAL_NAME = 'Rapidfix PR LLC.';
 export const MAILING_ADDRESS = 'PO BOX 366872, San Juan, PR 00936';
 
 const updated = '2026-12-15';
@@ -8,6 +8,8 @@ export const legalCopy = {
   privacy: {
     es: {
       title: 'Política de privacidad',
+      metaTitle: 'Política de privacidad | Rapidfix PR LLC.',
+      metaDescription: 'Cómo Rapidfix PR LLC. trata la información en este sitio: sin formularios, sin analítica y sin cookies.',
       overline: 'Legal',
       back: 'Volver al inicio',
       updated: `Última actualización: ${updated}`,
@@ -58,6 +60,8 @@ export const legalCopy = {
     },
     en: {
       title: 'Privacy policy',
+      metaTitle: 'Privacy policy | Rapidfix PR LLC.',
+      metaDescription: 'How Rapidfix PR LLC. handles information on this site. No forms, no analytics, and no cookies.',
       overline: 'Legal',
       back: 'Back to home',
       updated: `Last updated: ${updated}`,
@@ -110,6 +114,8 @@ export const legalCopy = {
   terms: {
     es: {
       title: 'Términos de servicio',
+      metaTitle: 'Términos de servicio | Rapidfix PR LLC.',
+      metaDescription: 'Términos de plomería y reparaciones de Rapidfix PR LLC. en Puerto Rico.',
       overline: 'Legal',
       back: 'Volver al inicio',
       updated: `Última actualización: ${updated}`,
@@ -168,6 +174,8 @@ export const legalCopy = {
     },
     en: {
       title: 'Terms of service',
+      metaTitle: 'Terms of service | Rapidfix PR LLC.',
+      metaDescription: 'Plumbing and repair terms for Rapidfix PR LLC. in Puerto Rico.',
       overline: 'Legal',
       back: 'Back to home',
       updated: `Last updated: ${updated}`,
