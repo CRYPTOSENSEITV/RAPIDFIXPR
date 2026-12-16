@@ -357,12 +357,15 @@
   position: relative;
   display: flex;
   justify-content: center;
+  width: min(100%, 320px);
+  aspect-ratio: 1 / 1;
 }
 
 .hero-image-frame {
   position: relative;
-  max-width: 320px;
   width: 100%;
+  max-width: 320px;
+  aspect-ratio: 1 / 1;
 }
 
 .hero-image {
@@ -1107,6 +1110,7 @@
 
   .hero-image-wrapper {
     flex: 0 0 auto;
+    width: min(100%, 380px);
   }
 
   .hero-image-frame {
@@ -1231,6 +1235,10 @@
   .hero-overline {
     font-size: 14px;
     letter-spacing: 5px;
+  }
+
+  .hero-image-wrapper {
+    width: min(100%, 440px);
   }
 
   .hero-image-frame {
