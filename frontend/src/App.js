@@ -22,9 +22,18 @@ const HOME_DESCRIPTION = 'RapidFix PR — 24/7 emergency plumbing in Puerto Rico
 const TOWNS = ['San Juan', 'Bayamón', 'Carolina', 'Caguas', 'Ponce', 'Guaynabo', 'Trujillo Alto', 'Toa Baja'];
 const PHOTOS = {
   hero: { src: '/images/hero.jpg', width: 1024, height: 1024 },
-  action: { src: '/images/service-action.jpg', width: 800, height: 800 },
-  tools: { src: '/images/services-tools.jpg', width: 1024, height: 1024 },
-  team: { src: '/images/about-team.jpg', width: 800, height: 800 },
+  team: { src: '/images/about-team.jpg', width: 900, height: 900 },
+  emergency: { src: '/images/service-emergency.jpg', width: 960, height: 720 },
+  leaks: { src: '/images/service-leaks.jpg', width: 960, height: 720 },
+  pipes: { src: '/images/service-pipes.jpg', width: 960, height: 720 },
+  heaters: { src: '/images/service-heaters.jpg', width: 960, height: 720 },
+  drains: { src: '/images/service-drains.jpg', width: 960, height: 720 },
+  cisterns: { src: '/images/service-cisterns.jpg', width: 960, height: 720 },
+  band: { src: '/images/tools-band.jpg', width: 1600, height: 900 },
+  areas: { src: '/images/areas-pr.jpg', width: 900, height: 900 },
+  process: { src: '/images/process-estimate.jpg', width: 900, height: 1200 },
+  faq: { src: '/images/faq-standards.jpg', width: 900, height: 900 },
+  how: { src: '/images/pricing-call.jpg', width: 900, height: 1200 },
 };
 
 function normalizePath(pathname) {
@@ -68,7 +77,7 @@ const serviceIcons = [
   <AlertTriangle key="e" />, <Droplets key="l" />, <Wrench key="p" />,
   <Thermometer key="h" />, <ArrowDownCircle key="d" />, <Database key="c" />,
 ];
-const servicePhotos = [PHOTOS.hero, PHOTOS.action, PHOTOS.tools, PHOTOS.team, PHOTOS.hero, PHOTOS.action];
+const servicePhotos = [PHOTOS.emergency, PHOTOS.leaks, PHOTOS.pipes, PHOTOS.heaters, PHOTOS.drains, PHOTOS.cisterns];
 
 const txt = {
   es: {
@@ -123,12 +132,12 @@ const txt = {
       h2: 'Servicios de Plomería en Puerto Rico',
       request: 'Solicitar Servicio',
       items: [
-        { name: 'Emergencias 24/7', desc: 'Servicio de emergencia las 24 horas. Llegamos en 45 minutos o menos, cualquier día del año.', alt: 'Plomero profesional de RapidFix listo para una emergencia' },
-        { name: 'Detección de Fugas', desc: 'Tecnología avanzada para encontrar fugas ocultas sin romper paredes ni pisos.', alt: 'Plomero reparando tuberías de cobre en un hogar de Puerto Rico' },
-        { name: 'Reparación de Tuberías', desc: 'Reparamos y reemplazamos tuberías dañadas por corrosión, edad o impacto de huracanes.', alt: 'Herramientas profesionales de plomería sobre superficie de concreto' },
-        { name: 'Calentadores de Agua', desc: 'Instalación y reparación de calentadores. Agua caliente cuando la necesitas.', alt: 'Equipo RapidFix frente a su vehículo de servicio en un barrio de Puerto Rico' },
-        { name: 'Destape de Drenajes', desc: 'Desobstrucción profesional de drenajes y líneas de desagüe con equipo especializado.', alt: 'Plomero profesional de RapidFix listo para servir a Puerto Rico' },
-        { name: 'Sistemas de Cisterna', desc: 'Mantenimiento, reparación e instalación de cisternas y bombas de agua.', alt: 'Plomero reparando tuberías de cobre en un hogar de Puerto Rico' },
+        { name: 'Emergencias 24/7', desc: 'Servicio de emergencia las 24 horas. Llegamos en 45 minutos o menos, cualquier día del año.', alt: 'Plomero cerrando la llave de paso bajo un fregadero con una fuga de noche' },
+        { name: 'Detección de Fugas', desc: 'Tecnología avanzada para encontrar fugas ocultas sin romper paredes ni pisos.', alt: 'Plomero detectando una fuga oculta con un detector acústico en una pared de azulejos' },
+        { name: 'Reparación de Tuberías', desc: 'Reparamos y reemplazamos tuberías dañadas por corrosión, edad o impacto de huracanes.', alt: 'Manos de plomero soldando tuberías de cobre nuevas' },
+        { name: 'Calentadores de Agua', desc: 'Instalación y reparación de calentadores. Agua caliente cuando la necesitas.', alt: 'Plomero revisando un calentador de agua sin tanque instalado en la pared' },
+        { name: 'Destape de Drenajes', desc: 'Desobstrucción profesional de drenajes y líneas de desagüe con equipo especializado.', alt: 'Plomero destapando el drenaje de un fregadero con una máquina de serpiente' },
+        { name: 'Sistemas de Cisterna', desc: 'Mantenimiento, reparación e instalación de cisternas y bombas de agua.', alt: 'Cisterna de agua residencial con bomba de presión en un techo en Puerto Rico' },
       ],
     },
     stats: [
@@ -142,14 +151,14 @@ const txt = {
       h2: 'RÁPIDO. CONFIABLE.',
       h2em: 'De aquí.',
       p: 'Cubrimos el área metro y pueblos cercanos. Si tu pueblo no aparece, llama o escribe: te confirmamos si podemos llegar.',
-      imgAlt: 'Plomero reparando tuberías de cobre en un hogar de Puerto Rico',
+      imgAlt: 'Plomero de RapidFix llegando a la entrada de un hogar en Puerto Rico con su bolsa de herramientas',
     },
     process: {
       watermark: 'PROCESO',
       overline: 'CÓMO LLEGAMOS',
       h2: 'Tres pasos.',
       h2em: 'Claros.',
-      imgAlt: 'Plomero profesional de RapidFix listo para servir a Puerto Rico',
+      imgAlt: 'Plomero explicando un estimado escrito a una clienta en su cocina',
       steps: [
         { num: '01', title: 'Llamas o escribes por WhatsApp', body: 'Nos cuentas qué pasa. Coordinamos la visita por teléfono o WhatsApp.' },
         { num: '02', title: 'Estimado antes de empezar', body: 'Ves el alcance y el precio antes de que empiece el trabajo.' },
@@ -166,9 +175,9 @@ const txt = {
         { id: 'equipo', label: 'Equipo' },
       ],
       items: [
-        { photo: PHOTOS.hero, cat: 'emergencias', label: 'Emergencias 24/7', alt: 'Plomero profesional de RapidFix listo para servir a Puerto Rico' },
-        { photo: PHOTOS.action, cat: 'tuberias', label: 'Reparación de tuberías', alt: 'Plomero reparando tuberías de cobre en un hogar de Puerto Rico' },
-        { photo: PHOTOS.tools, cat: 'equipo', label: 'Equipo de plomería', alt: 'Herramientas profesionales de plomería sobre superficie de concreto' },
+        { photo: PHOTOS.emergency, cat: 'emergencias', label: 'Emergencias 24/7', alt: 'Plomero cerrando la llave de paso bajo un fregadero con una fuga de noche' },
+        { photo: PHOTOS.pipes, cat: 'tuberias', label: 'Reparación de tuberías', alt: 'Manos de plomero soldando tuberías de cobre nuevas' },
+        { photo: PHOTOS.band, cat: 'equipo', label: 'Equipo de plomería', alt: 'Herramientas profesionales de plomería sobre superficie de concreto' },
         { photo: PHOTOS.team, cat: 'equipo', label: 'Equipo RapidFix', alt: 'Equipo RapidFix frente a su vehículo de servicio en un barrio de Puerto Rico' },
       ],
     },
@@ -176,7 +185,7 @@ const txt = {
       watermark: 'PREGUNTAS',
       overline: 'PREGUNTAS FRECUENTES',
       h2: 'Respuestas claras.',
-      imgAlt: 'Equipo RapidFix frente a su vehículo de servicio en un barrio de Puerto Rico',
+      imgAlt: 'Revisión final de un grifo nuevo y las llaves de paso bajo el fregadero',
       standardsTitle: 'Estándares verificados',
       standards: [
         'Licencia #6921',
@@ -209,7 +218,7 @@ const txt = {
           cta: 'whatsapp',
         },
       ],
-      imgAlt: 'Plomero reparando tuberías de cobre en un hogar de Puerto Rico',
+      imgAlt: 'Plomero de RapidFix hablando por teléfono junto a tuberías y herramientas organizadas',
     },
     contact: {
       h2: '¿EMERGENCIA DE PLOMERÍA?',
@@ -296,12 +305,12 @@ const txt = {
       h2: 'Plumbing Services in Puerto Rico',
       request: 'Request Service',
       items: [
-        { name: '24/7 Emergencies', desc: 'Round-the-clock emergency service. We arrive in 45 minutes or less, any day of the year.', alt: 'RapidFix professional plumber ready for an emergency' },
-        { name: 'Leak Detection', desc: 'Advanced technology to find hidden leaks without breaking walls or floors.', alt: 'Plumber repairing copper pipes in a Puerto Rico home' },
-        { name: 'Pipe Repair', desc: 'We repair and replace pipes damaged by corrosion, age, or hurricane impact.', alt: 'Professional plumbing tools on a concrete surface' },
-        { name: 'Water Heaters', desc: 'Installation and repair of water heaters. Hot water when you need it.', alt: 'RapidFix team in front of their service van in a Puerto Rico neighborhood' },
-        { name: 'Drain Clearing', desc: 'Professional drain and sewer line clearing with specialized equipment.', alt: 'RapidFix professional plumber ready to serve Puerto Rico' },
-        { name: 'Cistern Systems', desc: 'Maintenance, repair, and installation of cisterns and water pumps.', alt: 'Plumber repairing copper pipes in a Puerto Rico home' },
+        { name: '24/7 Emergencies', desc: 'Round-the-clock emergency service. We arrive in 45 minutes or less, any day of the year.', alt: 'Plumber shutting off the valve under a sink with a leak at night' },
+        { name: 'Leak Detection', desc: 'Advanced technology to find hidden leaks without breaking walls or floors.', alt: 'Plumber locating a hidden leak with an acoustic detector on a tiled wall' },
+        { name: 'Pipe Repair', desc: 'We repair and replace pipes damaged by corrosion, age, or hurricane impact.', alt: "Plumber's hands soldering new copper pipes" },
+        { name: 'Water Heaters', desc: 'Installation and repair of water heaters. Hot water when you need it.', alt: 'Plumber servicing a wall-mounted tankless water heater' },
+        { name: 'Drain Clearing', desc: 'Professional drain and sewer line clearing with specialized equipment.', alt: 'Plumber clearing a kitchen sink drain with a drain snake machine' },
+        { name: 'Cistern Systems', desc: 'Maintenance, repair, and installation of cisterns and water pumps.', alt: 'Residential water cistern with pressure pump on a rooftop in Puerto Rico' },
       ],
     },
     stats: [
@@ -315,14 +324,14 @@ const txt = {
       h2: 'FAST. RELIABLE.',
       h2em: 'From here.',
       p: 'We cover the metro area and nearby towns. If your town is not listed, call or write: we will confirm whether we can get there.',
-      imgAlt: 'Plumber repairing copper pipes in a Puerto Rico home',
+      imgAlt: 'RapidFix plumber arriving at a Puerto Rico home entrance with his tool bag',
     },
     process: {
       watermark: 'PROCESS',
       overline: 'HOW WE ARRIVE',
       h2: 'Three steps.',
       h2em: 'Clear.',
-      imgAlt: 'RapidFix professional plumber ready to serve Puerto Rico',
+      imgAlt: 'Plumber explaining a written estimate to a customer in her kitchen',
       steps: [
         { num: '01', title: 'Call or WhatsApp', body: 'Tell us what is happening. We coordinate the visit by phone or WhatsApp.' },
         { num: '02', title: 'Estimate before work starts', body: 'You see the scope and the price before the work begins.' },
@@ -339,9 +348,9 @@ const txt = {
         { id: 'equipo', label: 'Equipment' },
       ],
       items: [
-        { photo: PHOTOS.hero, cat: 'emergencias', label: '24/7 Emergencies', alt: 'RapidFix professional plumber ready to serve Puerto Rico' },
-        { photo: PHOTOS.action, cat: 'tuberias', label: 'Pipe repair', alt: 'Plumber repairing copper pipes in a Puerto Rico home' },
-        { photo: PHOTOS.tools, cat: 'equipo', label: 'Plumbing equipment', alt: 'Professional plumbing tools on a concrete surface' },
+        { photo: PHOTOS.emergency, cat: 'emergencias', label: '24/7 Emergencies', alt: 'Plumber shutting off the valve under a sink with a leak at night' },
+        { photo: PHOTOS.pipes, cat: 'tuberias', label: 'Pipe repair', alt: "Plumber's hands soldering new copper pipes" },
+        { photo: PHOTOS.band, cat: 'equipo', label: 'Plumbing equipment', alt: 'Professional plumbing tools on a concrete surface' },
         { photo: PHOTOS.team, cat: 'equipo', label: 'RapidFix team', alt: 'RapidFix team in front of their service van in a Puerto Rico neighborhood' },
       ],
     },
@@ -349,7 +358,7 @@ const txt = {
       watermark: 'FAQ',
       overline: 'FREQUENTLY ASKED QUESTIONS',
       h2: 'Clear answers.',
-      imgAlt: 'RapidFix team in front of their service van in a Puerto Rico neighborhood',
+      imgAlt: 'Final check of a new faucet and the shutoff valves under the sink',
       standardsTitle: 'Verified standards',
       standards: [
         'License #6921',
@@ -382,7 +391,7 @@ const txt = {
           cta: 'whatsapp',
         },
       ],
-      imgAlt: 'Plumber repairing copper pipes in a Puerto Rico home',
+      imgAlt: 'RapidFix plumber on the phone beside organized pipes and tools',
     },
     contact: {
       h2: 'PLUMBING EMERGENCY?',
@@ -640,9 +649,30 @@ function App() {
     window.addEventListener('scroll', updateActive, { passive: true });
     updateActive();
 
+    const syncCoveredButtons = () => {
+      const cards = [...document.querySelectorAll('.service-pin')];
+      cards.forEach((card, index) => {
+        const button = card.querySelector('.service-pin-copy .btn-flame');
+        const next = cards[index + 1];
+        if (!button) return;
+        if (!next || window.innerWidth < 1100 || prefersReducedMotion()) {
+          button.classList.remove('is-covered');
+          return;
+        }
+        const buttonBox = button.getBoundingClientRect();
+        const nextTop = next.getBoundingClientRect().top;
+        button.classList.toggle('is-covered', nextTop < buttonBox.bottom - 1);
+      });
+    };
+    window.addEventListener('scroll', syncCoveredButtons, { passive: true });
+    window.addEventListener('resize', syncCoveredButtons);
+    syncCoveredButtons();
+
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('scroll', updateActive);
+      window.removeEventListener('scroll', syncCoveredButtons);
+      window.removeEventListener('resize', syncCoveredButtons);
       observer.disconnect();
     };
   }, [page, lang]);
@@ -975,7 +1005,7 @@ function App() {
                 <Eyebrow>{T.services.overline}</Eyebrow>
                 <h2 className="section-headline">{T.services.h2}</h2>
               </div>
-              <a href={PHONE_LINK} className="btn-flame">{T.nav.callNow} <Arrow /></a>
+              <a href={PHONE_LINK} className="btn-flame services-call">{T.nav.callNow} <Arrow /></a>
             </div>
             <div className="service-stack">
               {T.services.items.map((item, i) => (
@@ -1009,10 +1039,10 @@ function App() {
         <section className="visual-stats" data-testid="stats-section">
           <div className="visual-band">
             <img
-              src={PHOTOS.tools.src}
+              src={PHOTOS.band.src}
               alt={lang === 'es' ? 'Herramientas profesionales de plomería sobre superficie de concreto' : 'Professional plumbing tools on a concrete surface'}
-              width={PHOTOS.tools.width}
-              height={PHOTOS.tools.height}
+              width={PHOTOS.band.width}
+              height={PHOTOS.band.height}
             />
           </div>
           <div className="section-container stats-row">
@@ -1046,10 +1076,10 @@ function App() {
             </div>
             <div className="areas-photo">
               <img
-                src={PHOTOS.action.src}
+                src={PHOTOS.areas.src}
                 alt={T.areas.imgAlt}
-                width={PHOTOS.action.width}
-                height={PHOTOS.action.height}
+                width={PHOTOS.areas.width}
+                height={PHOTOS.areas.height}
               />
             </div>
           </div>
@@ -1060,10 +1090,10 @@ function App() {
           <div className="section-container process-grid">
             <div className="process-photo">
               <img
-                src={PHOTOS.hero.src}
+                src={PHOTOS.process.src}
                 alt={T.process.imgAlt}
-                width={PHOTOS.hero.width}
-                height={PHOTOS.hero.height}
+                width={PHOTOS.process.width}
+                height={PHOTOS.process.height}
               />
             </div>
             <div className="process-line" aria-hidden="true" />
@@ -1123,10 +1153,10 @@ function App() {
           <div className="section-container faq-grid">
             <div className="faq-left">
               <img
-                src={PHOTOS.team.src}
+                src={PHOTOS.faq.src}
                 alt={T.faq.imgAlt}
-                width={PHOTOS.team.width}
-                height={PHOTOS.team.height}
+                width={PHOTOS.faq.width}
+                height={PHOTOS.faq.height}
               />
               <div className="standards-card">
                 <h3>{T.faq.standardsTitle}</h3>
@@ -1179,10 +1209,10 @@ function App() {
               ))}
               <div className="how-photo">
                 <img
-                  src={PHOTOS.action.src}
+                  src={PHOTOS.how.src}
                   alt={T.how.imgAlt}
-                  width={PHOTOS.action.width}
-                  height={PHOTOS.action.height}
+                  width={PHOTOS.how.width}
+                  height={PHOTOS.how.height}
                 />
                 <div className="how-callbar">
                   <a href={PHONE_LINK}>{PHONE}</a>

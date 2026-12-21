@@ -731,6 +731,11 @@
   margin-bottom: 28px;
 }
 
+.services-call {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .service-stack { display: grid; gap: 20px; }
 
 .service-pin {
@@ -740,7 +745,7 @@
   z-index: calc(1 + var(--pin-index));
 }
 
-.service-pin-copy { padding: 28px 24px; }
+.service-pin-copy { padding: 28px 24px 36px; }
 
 .service-num {
   display: inline-block;
@@ -756,6 +761,7 @@
 .service-icon svg { width: 28px; height: 28px; }
 
 .service-pin-copy .btn-flame { margin-top: 18px; }
+.service-pin-copy .btn-flame.is-covered { visibility: hidden; }
 
 .service-pin-photo { min-height: 220px; }
 .service-pin-photo img { height: 100%; min-height: 220px; aspect-ratio: 4 / 3; }
@@ -933,7 +939,7 @@
 .how-card .btn-border { width: 100%; }
 
 .how-photo { position: relative; }
-.how-photo img { aspect-ratio: 3 / 4; object-fit: cover; min-height: 360px; }
+.how-photo img { aspect-ratio: 3 / 4; object-fit: cover; object-position: center 20%; min-height: 360px; }
 
 .how-callbar {
   position: absolute;
@@ -1257,10 +1263,15 @@ section[id] { scroll-margin-top: calc(var(--utility-height) + var(--nav-height) 
   .how-grid { grid-template-columns: 1fr 1fr 0.9fr; }
   .how-photo { grid-column: auto; }
   .visual-band { height: 420px; margin: 0 24px; }
+  .service-stack { gap: 0; }
   .service-pin {
     position: sticky;
-    top: calc(var(--utility-height) + var(--nav-height) + 12px + (var(--pin-index) * 16px));
+    top: calc(var(--utility-height) + var(--nav-height) + 12px);
+    min-height: 420px;
+    margin: 0;
+    box-shadow: none;
   }
+  .service-pin-copy { padding-bottom: 48px; }
 }
 
 @media (max-width: 767px) {
