@@ -85,7 +85,8 @@
   --rf-cement: #E8E4DD;
   --rf-graphite: #2D2D2D;
   --rf-steel: #546066;
-  --nav-height: 64px;
+  --nav-height: 72px;
+  --utility-height: 36px;
 }
 
 *, *::before, *::after {
