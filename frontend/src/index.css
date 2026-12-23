@@ -1,3 +1,56 @@
+/* Roxfix preview faces. Outfit + Poppins, self-hosted, font-display: swap. */
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/outfit-latin-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./fonts/outfit-latin-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./fonts/poppins-latin-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/poppins-latin-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/poppins-latin-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Liberation Sans'), local('Arial');
+  size-adjust: 104%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Liberation Sans'), local('Arial');
+  size-adjust: 105%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
 /* Self-hosted faces. DM Sans roman is a variable font (wght 100–1000, opsz 9–40). */
 @font-face {
   font-family: 'Bebas Neue';
@@ -74,18 +127,17 @@
 @tailwind utilities;
 
 :root {
-  --rf-ocean: #0A5E73;
-  --rf-storm: #0D3B4F;
-  --rf-flame: #E85D26;
-  /* White (#FFFFFF) on this orange is 5.41:1. Off-white #FAFAF8 is 5.18:1. */
-  --rf-flame-bg: #B8441A;
-  --rf-flame-bg-hover: #9C3A16;
-  --rf-sun: #F5A623;
-  --rf-white: #FAFAF8;
-  --rf-cement: #E8E4DD;
-  --rf-graphite: #2D2D2D;
-  --rf-steel: #546066;
-  --nav-height: 64px;
+  --rf-ocean: #0052F7;
+  --rf-storm: #191919;
+  --rf-flame: #FCCB01;
+  --rf-flame-bg: #FCCB01;
+  --rf-flame-bg-hover: #E6B800;
+  --rf-sun: #FCCB01;
+  --rf-white: #FFFFFF;
+  --rf-cement: #FFF7ED;
+  --rf-graphite: #353535;
+  --rf-steel: #353535;
+  --nav-height: 80px;
 }
 
 *, *::before, *::after {
@@ -100,15 +152,16 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
+  font-family: 'Poppins', 'Poppins Fallback', sans-serif;
   font-weight: 400;
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--rf-graphite);
-  background: var(--rf-white);
+  font-size: 16px;
+  line-height: 1.5;
+  color: #353535;
+  background: #FFFFFF;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  background: #000F2D;
 }
 
 a {
@@ -130,12 +183,12 @@ img { max-width: 100%; display: block; }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: var(--rf-storm); }
-::-webkit-scrollbar-thumb { background: var(--rf-ocean); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--rf-flame); }
+::-webkit-scrollbar-track { background: #000F2D; }
+::-webkit-scrollbar-thumb { background: #0052F7; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #FCCB01; }
 
 /* Selection */
 ::selection {
-  background: var(--rf-flame-bg);
-  color: var(--rf-white);
+  background: #FCCB01;
+  color: #191919;
 }
