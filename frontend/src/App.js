@@ -14,8 +14,16 @@ const PHONE = '939-268-8367';
 const PHONE_LINK = 'tel:9392688367';
 const WHATSAPP_LINK = 'https://wa.me/19392688367';
 const HERO_IMAGE = '/images/hero.jpg';
-const HOME_TITLE = 'RapidFix PR';
-const HOME_DESCRIPTION = 'RapidFix PR — Emergency plumbing in Puerto Rico. Fast. Reliable. From here.';
+const SITE_ORIGIN = 'https://rapidfixpr.vercel.app';
+const HOME_TITLE = {
+  es: 'RapidFix PR — Plomería de Emergencia en Puerto Rico',
+  en: 'RapidFix PR — Emergency Plumbing in Puerto Rico',
+};
+const HOME_DESCRIPTION = {
+  es: 'RapidFix PR — Plomería de emergencia en Puerto Rico. Llegamos en 45 minutos o menos. Licencia #6921. Rápido, confiable y de aquí.',
+  en: 'RapidFix PR — Emergency plumbing in Puerto Rico. We arrive in 45 minutes or less. License #6921. Fast, reliable, and from here.',
+};
+const CANONICAL_PATHS = new Set(['/', '/privacidad', '/privacy', '/terminos', '/terms']);
 
 function normalizePath(pathname) {
   return (pathname || '/').replace(/\/+$/, '') || '/';
@@ -32,6 +40,12 @@ function defaultLangForPath(pathname) {
   const path = normalizePath(pathname);
   if (path === '/privacy' || path === '/terms') return 'en';
   return 'es';
+}
+
+function canonicalHref(pathname) {
+  const path = normalizePath(pathname);
+  if (!CANONICAL_PATHS.has(path) || path === '/') return `${SITE_ORIGIN}/`;
+  return `${SITE_ORIGIN}${path}`;
 }
 
 function prefersReducedMotion() {
@@ -224,10 +238,20 @@ function App() {
   useEffect(() => {
     const meta = document.querySelector('meta[name="description"]');
     const isLegal = page === 'privacy' || page === 'terms';
-    document.title = isLegal ? legalCopy[page][lang].metaTitle : HOME_TITLE;
+    document.title = isLegal ? legalCopy[page][lang].metaTitle : HOME_TITLE[lang];
     if (meta) {
-      meta.setAttribute('content', isLegal ? legalCopy[page][lang].metaDescription : HOME_DESCRIPTION);
+      meta.setAttribute(
+        'content',
+        isLegal ? legalCopy[page][lang].metaDescription : HOME_DESCRIPTION[lang]
+      );
     }
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute('href', canonicalHref(window.location.pathname));
   }, [page, lang]);
 
   useEffect(() => {
