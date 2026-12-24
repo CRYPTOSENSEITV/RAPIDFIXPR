@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="RapidFix PR">
+  <rect width="64" height="64" fill="#0D3B4F"/>
+  <path fill="#E85D26" d="M32 4.2C32 4.2 24.4 12.6 24.4 17.1a7.6 7.6 0 0 0 15.2 0C39.6 12.6 32 4.2 32 4.2z"/>
+  <path fill="#FAFAF8" d="M8.5 24.5h16.2c6.4 0 10.6 3.7 10.6 9.3 0 4.1-2.2 7.2-5.8 8.6L37.4 54H29.8l-7.1-10.6H16.8V54H8.5V24.5zm8.3 6.6v8.4h7.4c2.7 0 4.4-1.6 4.4-4.2s-1.7-4.2-4.4-4.2h-7.4z"/>
+  <path fill="#FAFAF8" d="M40.2 24.5H56v6.6H48.4v5.8H55v6.5h-6.6V54h-8.2V24.5z"/>
+</svg>
