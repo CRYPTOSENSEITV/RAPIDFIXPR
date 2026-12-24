@@ -15,7 +15,7 @@ const PHONE_LINK = 'tel:9392688367';
 const WHATSAPP_LINK = 'https://wa.me/19392688367';
 const HERO_IMAGE = '/images/hero.jpg';
 const HOME_TITLE = 'RapidFix PR';
-const HOME_DESCRIPTION = 'RapidFix PR — 24/7 emergency plumbing in Puerto Rico. Fast. Reliable. From here.';
+const HOME_DESCRIPTION = 'RapidFix PR — Emergency plumbing in Puerto Rico. Fast. Reliable. From here.';
 
 function normalizePath(pathname) {
   return (pathname || '/').replace(/\/+$/, '') || '/';
@@ -47,17 +47,17 @@ const txt = {
       overline: 'PLOMERÍA PROFESIONAL — PUERTO RICO',
       h1a: 'CUANDO EL AGUA SUBE,',
       h1b: 'llegamos.',
-      sub: 'La respuesta de plomería más rápida de Puerto Rico. 45 minutos o menos, 24/7, porque tu hogar no puede esperar hasta mañana.',
+      sub: 'La respuesta de plomería más rápida de Puerto Rico. 45 minutos o menos, porque tu hogar no puede esperar hasta mañana.',
       cta: `Llama Ahora — ${PHONE}`,
       heroAlt: 'Plomero profesional de RapidFix listo para servir a Puerto Rico',
     },
-    trust: ['24/7 Servicio', 'Licencia & Seguro', '45 Min Respuesta', 'Precios Transparentes'],
+    trust: ['Servicio en PR', 'Licencia & Seguro', '45 Min Respuesta', 'Precios Transparentes'],
     services: {
       overline: 'NUESTROS SERVICIOS',
       h2: 'EXPERIENCIA',
       h2em: 'Isleña',
       items: [
-        { name: 'Emergencias 24/7', desc: 'Servicio de emergencia las 24 horas. Llegamos en 45 minutos o menos, cualquier día del año.' },
+        { name: 'Emergencias de Plomería', desc: 'Servicio de emergencia de plomería. Llegamos en 45 minutos o menos.' },
         { name: 'Detección de Fugas', desc: 'Tecnología avanzada para encontrar fugas ocultas sin romper paredes ni pisos.' },
         { name: 'Reparación de Tuberías', desc: 'Reparamos y reemplazamos tuberías dañadas por corrosión, edad o impacto de huracanes.' },
         { name: 'Calentadores de Agua', desc: 'Instalación y reparación de calentadores. Agua caliente cuando la necesitas.' },
@@ -115,17 +115,17 @@ const txt = {
       overline: 'PROFESSIONAL PLUMBING — PUERTO RICO',
       h1a: 'WHEN THE WATER RISES,',
       h1b: 'we show up.',
-      sub: "Puerto Rico's fastest plumbing response. 45 minutes or less, 24/7, because your home can't wait until mañana.",
+      sub: "Puerto Rico's fastest plumbing response. 45 minutes or less, because your home can't wait until mañana.",
       cta: `Call Now — ${PHONE}`,
       heroAlt: 'RapidFix professional plumber ready to serve Puerto Rico',
     },
-    trust: ['24/7 Service', 'Licensed & Insured', '45 Min Response', 'Transparent Pricing'],
+    trust: ['Serving Puerto Rico', 'Licensed & Insured', '45 Min Response', 'Transparent Pricing'],
     services: {
       overline: 'OUR SERVICES',
       h2: 'ISLAND-TOUGH',
       h2em: 'Expertise',
       items: [
-        { name: '24/7 Emergencies', desc: 'Round-the-clock emergency service. We arrive in 45 minutes or less, any day of the year.' },
+        { name: 'Emergency Plumbing', desc: 'Emergency plumbing service. We arrive in 45 minutes or less.' },
         { name: 'Leak Detection', desc: 'Advanced technology to find hidden leaks without breaking walls or floors.' },
         { name: 'Pipe Repair', desc: 'We repair and replace pipes damaged by corrosion, age, or hurricane impact.' },
         { name: 'Water Heaters', desc: 'Installation and repair of water heaters. Hot water when you need it.' },
@@ -541,7 +541,7 @@ function App() {
         {/* === TRUST BAR === */}
         <section className="trust-bar" data-testid="trust-bar" aria-label="Trust indicators">
           <div className="trust-inner">
-            <div className="trust-item" data-testid="trust-24-7">
+            <div className="trust-item" data-testid="trust-serving-pr">
               <Clock size={20} /><span>{T.trust[0]}</span>
             </div>
             <div className="trust-item" data-testid="trust-license">
