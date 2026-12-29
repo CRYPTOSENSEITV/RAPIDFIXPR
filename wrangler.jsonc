@@ -4,6 +4,12 @@
   "main": "./worker/index.js",
   "compatibility_date": "2026-12-28",
   "upload_source_maps": true,
+  // Keep workers.dev reachable. Wrangler infers workers_dev false once routes exist.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "rapidfixpr.com", "custom_domain": true },
+    { "pattern": "www.rapidfixpr.com", "custom_domain": true }
+  ],
   "observability": {
     "enabled": true,
     "logs": { "enabled": true },

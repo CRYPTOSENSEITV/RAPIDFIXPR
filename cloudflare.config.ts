@@ -8,6 +8,10 @@ export default defineConfig({
     name: "rapidfixpr",
     entrypoint: "./worker/index.js",
     compatibilityDate: "2026-12-28",
+    // Custom Domains are applied on deploy. workers.dev stays on because
+    // declaring domains would otherwise turn that hostname off.
+    domains: ["rapidfixpr.com", "www.rapidfixpr.com"],
+    workersDev: true,
     observability: {
       enabled: true,
       logs: { enabled: true },

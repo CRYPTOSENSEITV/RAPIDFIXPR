@@ -14,7 +14,7 @@ const PHONE = '939-268-8367';
 const PHONE_LINK = 'tel:9392688367';
 const WHATSAPP_LINK = 'https://wa.me/19392688367';
 const HERO_IMAGE = '/images/hero.jpg';
-const SITE_ORIGIN = 'https://rapidfixpr.vercel.app';
+const SITE_ORIGIN = 'https://rapidfixpr.com';
 const HOME_TITLE = {
   es: 'RapidFix PR — Plomería de Emergencia en Puerto Rico',
   en: 'RapidFix PR — Emergency Plumbing in Puerto Rico',
