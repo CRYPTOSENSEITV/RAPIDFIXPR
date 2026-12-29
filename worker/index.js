@@ -25,12 +25,23 @@ function isLocalHost(hostname) {
   return LOCAL_HOSTS.has(hostname);
 }
 
+function isLoopbackAddress(value) {
+  return value === "127.0.0.1" || value === "::1" || value === "[::1]";
+}
+
+function isLocalPreview(request, url) {
+  if (isLocalHost(url.hostname)) return true;
+  // Wrangler local preview rewrites Host to the first Custom Domain, so the
+  // loopback connecting IP is what still identifies `wrangler dev`.
+  return isLoopbackAddress(request.headers.get("cf-connecting-ip"));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     // Local Worker preview uses HTTP. Production hosts must upgrade to HTTPS.
-    if (isHttpRequest(request, url) && !isLocalHost(url.hostname)) {
+    if (isHttpRequest(request, url) && !isLocalPreview(request, url)) {
       url.protocol = "https:";
       return Response.redirect(url.toString(), 301);
     }
