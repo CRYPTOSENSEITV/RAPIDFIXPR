@@ -1,0 +1,312 @@
+/* Tasteful micro-interactions. Layout, copy, and colors stay unchanged. */
+
+.rf-app {
+  --press: 1;
+  --mag-x: 0px;
+  --mag-y: 0px;
+}
+
+/* 1. Button press: scale ~0.96 in 0.1s, spring back ~0.3s */
+.rf-app a.btn-flame,
+.rf-app a.btn-white,
+.rf-app a.btn-outline-white,
+.rf-app a.btn-outline-white-on-flame,
+.rf-app a.nav-cta,
+.rf-app a.mobile-menu-cta,
+.rf-app a.sticky-call,
+.rf-app a.sticky-wa,
+.rf-app a.social-expand,
+.rf-app button.rf-logo,
+.rf-app button.lang-toggle,
+.rf-app button.mobile-lang-toggle,
+.rf-app button.nav-hamburger,
+.rf-app button.video-control,
+.rf-app .nav-links button,
+.rf-app .mobile-menu-overlay nav button {
+  --press: 1;
+  --mag-x: 0px;
+  --mag-y: 0px;
+  transform: translate(var(--mag-x), var(--mag-y)) scale(var(--press));
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1),
+    background 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease,
+    color 0.2s ease;
+}
+
+.rf-app a.btn-flame:hover,
+.rf-app a.btn-white:hover {
+  transform: translate(calc(var(--mag-x) + 2px), calc(var(--mag-y) + 2px)) scale(var(--press));
+}
+
+.rf-app a.nav-cta:hover {
+  transform: translate(var(--mag-x), calc(var(--mag-y) - 1px)) scale(var(--press));
+}
+
+.rf-app a.social-expand:hover {
+  transform: translate(var(--mag-x), calc(var(--mag-y) - 2px)) scale(var(--press));
+}
+
+.rf-app a.btn-flame:active,
+.rf-app a.btn-white:active,
+.rf-app a.btn-outline-white:active,
+.rf-app a.btn-outline-white-on-flame:active,
+.rf-app a.nav-cta:active,
+.rf-app a.mobile-menu-cta:active,
+.rf-app a.sticky-call:active,
+.rf-app a.sticky-wa:active,
+.rf-app a.social-expand:active,
+.rf-app button.rf-logo:active,
+.rf-app button.lang-toggle:active,
+.rf-app button.mobile-lang-toggle:active,
+.rf-app button.nav-hamburger:active,
+.rf-app button.video-control:active,
+.rf-app .nav-links button:active,
+.rf-app .mobile-menu-overlay nav button:active {
+  --press: 0.96;
+  transition-duration: 0.1s, 0.2s, 0.2s, 0.2s, 0.25s, 0.2s;
+}
+
+/* 3. Number counter: reserved width so 0→45 cannot shift layout */
+.count-stat {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.count-stat-sizer {
+  visibility: hidden;
+}
+
+.count-stat-value {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  line-height: inherit;
+}
+
+/* 5. Magnetic buttons use --mag-x/--mag-y from JS. Fine pointers only. */
+
+/* 6. Mouse spotlight inside service cards */
+.service-card[data-spotlight] {
+  overflow: hidden;
+}
+
+.service-card[data-spotlight]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(232, 93, 38, 0.14),
+    transparent 58%
+  );
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+
+.service-card[data-spotlight] > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-card[data-spotlight]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* 7. Icon morph: hamburger ↔ X, pause ↔ play */
+.nav-hamburger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+}
+
+@media (min-width: 768px) {
+  .nav-hamburger {
+    display: none;
+  }
+}
+
+.icon-morph {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.icon-morph svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.icon-morph .icon-from {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.icon-morph .icon-to {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.7);
+}
+
+.nav-hamburger.is-open .icon-morph .icon-from,
+.video-control.is-paused .icon-morph .icon-from {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.7);
+}
+
+.nav-hamburger.is-open .icon-morph .icon-to,
+.video-control.is-paused .icon-morph .icon-to {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.video-control .icon-morph {
+  width: 16px;
+  height: 16px;
+}
+
+/* 8. Expanding icon-only social button. Label is overlaid so the footer grid stays put. */
+.social-expand {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+}
+
+.social-expand-label {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-6px);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: 'DM Sans', 'DM Sans Fallback', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--rf-white);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.social-expand:hover .social-expand-label,
+.social-expand:focus-visible .social-expand-label {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* 9. Slide direction between home and legal pages */
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+html[data-slide="forward"] .page-stage {
+  animation: slideFromRight 0.4s ease both;
+}
+
+html[data-slide="back"] .page-stage {
+  animation: slideFromLeft 0.4s ease both;
+}
+
+/* 12. Interruptible mobile menu: CSS transitions reverse from the current frame */
+.mobile-menu-overlay {
+  transform: translateY(-18px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0s linear 0.3s;
+}
+
+.mobile-menu-overlay.open {
+  transform: translateY(0);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0s linear 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-app a.btn-flame,
+  .rf-app a.btn-white,
+  .rf-app a.btn-outline-white,
+  .rf-app a.btn-outline-white-on-flame,
+  .rf-app a.nav-cta,
+  .rf-app a.mobile-menu-cta,
+  .rf-app a.sticky-call,
+  .rf-app a.sticky-wa,
+  .rf-app a.social-expand,
+  .rf-app button.rf-logo,
+  .rf-app button.lang-toggle,
+  .rf-app button.mobile-lang-toggle,
+  .rf-app button.nav-hamburger,
+  .rf-app button.video-control,
+  .rf-app .nav-links button,
+  .rf-app .mobile-menu-overlay nav button,
+  .icon-morph svg,
+  .social-expand-label,
+  .mobile-menu-overlay,
+  .mobile-menu-overlay.open,
+  .service-card[data-spotlight]::before {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .rf-app a.btn-flame:active,
+  .rf-app a.btn-white:active,
+  .rf-app a.btn-outline-white:active,
+  .rf-app a.btn-outline-white-on-flame:active,
+  .rf-app a.nav-cta:active,
+  .rf-app a.mobile-menu-cta:active,
+  .rf-app a.sticky-call:active,
+  .rf-app a.sticky-wa:active,
+  .rf-app a.social-expand:active,
+  .rf-app button.rf-logo:active,
+  .rf-app button.lang-toggle:active,
+  .rf-app button.mobile-lang-toggle:active,
+  .rf-app button.nav-hamburger:active,
+  .rf-app button.video-control:active,
+  .rf-app .nav-links button:active,
+  .rf-app .mobile-menu-overlay nav button:active {
+    --press: 1;
+  }
+
+  html[data-slide="forward"] .page-stage,
+  html[data-slide="back"] .page-stage {
+    animation: none !important;
+  }
+
+  .service-card[data-spotlight]::before {
+    opacity: 0 !important;
+  }
+
+  .ripple,
+  .badge-45 {
+    animation: none !important;
+  }
+}

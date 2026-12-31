@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import './App.css';
+import './microInteractions.css';
 import WaterRipple from './components/WaterRipple';
 import LegalPage from './LegalPage';
+import { markPageSlide, startMicroInteractions } from './microInteractions';
 import { CONTACT_EMAIL, LEGAL_NAME, MAILING_ADDRESS, legalCopy } from './legalContent';
 import {
   Phone, MessageCircle, Clock, Shield, Zap, DollarSign,
@@ -371,6 +373,8 @@ function App() {
     return () => { document.body.style.overflow = ''; };
   }, [menuOpen]);
 
+  useLayoutEffect(() => startMicroInteractions(document.querySelector('.rf-app')), [page, lang]);
+
   const scrollTo = (id) => {
     setMenuOpen(false);
     if (page !== 'home') {
@@ -397,6 +401,7 @@ function App() {
             className="rf-logo"
             onClick={() => {
               if (page !== 'home') {
+                markPageSlide('back');
                 window.location.assign(hrefFor('/'));
                 return;
               }
@@ -425,19 +430,22 @@ function App() {
             <span>{lang === 'es' ? 'EN' : 'ES'}</span>
           </button>
 
-          <a href={PHONE_LINK} className="nav-cta" data-testid="nav-cta-call">
+          <a href={PHONE_LINK} className="nav-cta" data-testid="nav-cta-call" data-magnetic="">
             <Phone size={15} /> {T.nav.callNow}
           </a>
 
           <button
-            className="nav-hamburger"
+            className={`nav-hamburger ${menuOpen ? 'is-open' : ''}`}
             onClick={() => setMenuOpen(!menuOpen)}
             data-testid="hamburger-menu"
             aria-label={menuOpen ? T.menuOpen : T.menuClosed}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
           >
-            {menuOpen ? <X size={24} /> : <Menu size={24} />}
+            <span className="icon-morph" aria-hidden="true">
+              <Menu className="icon-from" size={24} />
+              <X className="icon-to" size={24} />
+            </span>
           </button>
         </div>
       </header>
@@ -465,12 +473,13 @@ function App() {
           <button onClick={() => scrollTo('diferencia')}>{T.nav.about}</button>
           <button onClick={() => scrollTo('contacto')}>{T.nav.contact}</button>
         </nav>
-        <a href={PHONE_LINK} className="mobile-menu-cta" data-testid="mobile-menu-cta">
+        <a href={PHONE_LINK} className="mobile-menu-cta" data-testid="mobile-menu-cta" data-magnetic="">
           <Phone size={20} /> {T.nav.callNow} — {PHONE}
         </a>
       </div>
 
       <WaterRipple>
+      <div className="page-stage">
       {page === 'home' ? (
       <main>
         {/* === HERO === */}
@@ -522,7 +531,7 @@ function App() {
                 {T.hero.sub}
               </p>
               <div className="hero-ctas stagger-4">
-                <a href={PHONE_LINK} className="btn-flame" data-testid="hero-cta-call">
+                <a href={PHONE_LINK} className="btn-flame" data-testid="hero-cta-call" data-magnetic="">
                   <Phone size={18} /> {T.hero.cta}
                 </a>
                 <a href={WHATSAPP_LINK} className="btn-outline-white" data-testid="hero-cta-whatsapp">
@@ -544,20 +553,26 @@ function App() {
                 <div className="hero-image-accent" aria-hidden="true"></div>
               </div>
               <div className="badge-45" data-testid="badge-45">
-                <span className="badge-num">45</span>
+                <span className="badge-num count-stat" data-count-up="45" aria-label="45">
+                  <span className="count-stat-sizer" aria-hidden="true">45</span>
+                  <span className="count-stat-value" aria-hidden="true">45</span>
+                </span>
                 <span className="badge-unit">MIN</span>
               </div>
             </div>
           </div>
           <button
             type="button"
-            className="video-control"
+            className={`video-control ${videosPlaying ? '' : 'is-paused'}`}
             onClick={toggleVideos}
             aria-pressed={videosPlaying}
             aria-label={videosPlaying ? T.videoPauseLabel : T.videoPlayLabel}
             data-testid="video-control"
           >
-            {videosPlaying ? <Pause size={16} /> : <Play size={16} />}
+            <span className="icon-morph" aria-hidden="true">
+              <Pause className="icon-from" size={16} />
+              <Play className="icon-to" size={16} />
+            </span>
             <span>{videosPlaying ? T.videoPause : T.videoPlay}</span>
           </button>
         </section>
@@ -602,6 +617,7 @@ function App() {
                   key={i}
                   style={{ transitionDelay: `${i * 0.08}s` }}
                   data-testid={`service-card-${i}`}
+                  data-spotlight=""
                 >
                   <div className="service-icon">{serviceIcons[i]}</div>
                   <h3 className="service-name">{s.name}</h3>
@@ -618,7 +634,10 @@ function App() {
             <div className="diff-grid reveal">
               <div className="diff-visual" data-testid="diff-visual">
                 <div className="diff-stat" data-testid="diff-stat">
-                  <span className="diff-number">45</span>
+                  <span className="diff-number count-stat" data-count-up="45" aria-label="45">
+                    <span className="count-stat-sizer" aria-hidden="true">45</span>
+                    <span className="count-stat-value" aria-hidden="true">45</span>
+                  </span>
                   <span className="diff-label">{T.diff.label}</span>
                   <span className="diff-sublabel">{T.diff.sublabel}</span>
                 </div>
@@ -636,7 +655,7 @@ function App() {
                 </h2>
                 <p className="diff-text">{T.diff.p1}</p>
                 <p className="diff-text">{T.diff.p2}</p>
-                <a href={PHONE_LINK} className="btn-flame" data-testid="diff-cta-call">
+                <a href={PHONE_LINK} className="btn-flame" data-testid="diff-cta-call" data-magnetic="">
                   <Phone size={18} /> {T.nav.callNow}
                 </a>
               </div>
@@ -678,7 +697,7 @@ function App() {
             </h2>
             <p className="emergency-sub">{T.emergency.sub}</p>
             <div className="emergency-ctas">
-              <a href={PHONE_LINK} className="btn-white" data-testid="emergency-cta-call">
+              <a href={PHONE_LINK} className="btn-white" data-testid="emergency-cta-call" data-magnetic="">
                 <Phone size={18} /> {PHONE}
               </a>
               <a href={WHATSAPP_LINK} className="btn-outline-white-on-flame" data-testid="emergency-cta-whatsapp">
@@ -731,24 +750,28 @@ function App() {
           <div className="footer-social" data-testid="footer-social">
             <h4>{T.footer.follow}</h4>
             <div className="social-links">
-              <a href={WHATSAPP_LINK} aria-label="WhatsApp" data-testid="social-whatsapp"><MessageCircle size={20} /></a>
+              <a href={WHATSAPP_LINK} className="social-expand" aria-label="WhatsApp" data-testid="social-whatsapp">
+                <MessageCircle size={20} />
+                <span className="social-expand-label" aria-hidden="true">WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>
 
         <div className="footer-legal">
           <nav className="footer-legal-nav" aria-label={T.footer.legalNav}>
-            <a href={hrefFor('/privacidad')} data-testid="footer-privacy">{T.footer.privacy}</a>
-            <a href={hrefFor('/terminos')} data-testid="footer-terms">{T.footer.terms}</a>
+            <a href={hrefFor('/privacidad')} data-testid="footer-privacy" onClick={() => markPageSlide('forward')}>{T.footer.privacy}</a>
+            <a href={hrefFor('/terminos')} data-testid="footer-terms" onClick={() => markPageSlide('forward')}>{T.footer.terms}</a>
           </nav>
           <p>{T.footer.legal}</p>
         </div>
       </footer>
+      </div>
       </WaterRipple>
 
       {/* === MOBILE STICKY CTA === */}
       <div className={`mobile-sticky-cta ${showMobileCta ? 'show' : ''}`} data-testid="mobile-sticky-cta">
-        <a href={PHONE_LINK} className="sticky-call" data-testid="sticky-cta-call">
+        <a href={PHONE_LINK} className="sticky-call" data-testid="sticky-cta-call" data-magnetic="">
           <Phone size={16} /> {T.mobileCta}
         </a>
         <a href={WHATSAPP_LINK} className="sticky-wa" data-testid="sticky-cta-whatsapp">
