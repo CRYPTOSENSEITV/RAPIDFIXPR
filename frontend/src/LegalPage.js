@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL, legalCopy } from './legalContent';
+import { markPageSlide } from './microInteractions';
 
 export default function LegalPage({ kind, lang, homeHref }) {
   const page = legalCopy[kind][lang];
@@ -6,7 +7,7 @@ export default function LegalPage({ kind, lang, homeHref }) {
   return (
     <main className="legal-page" id="legal" data-testid={`legal-${kind}`}>
       <article className="section-container legal-inner">
-        <a className="legal-back" href={homeHref} data-testid="legal-home">
+        <a className="legal-back" href={homeHref} data-testid="legal-home" onClick={() => markPageSlide('back')}>
           {page.back}
         </a>
         <p className="section-overline">{page.overline}</p>
@@ -37,7 +38,7 @@ export default function LegalPage({ kind, lang, homeHref }) {
             )}
           </section>
         ))}
-        <a className="legal-back legal-back-bottom" href={homeHref}>
+        <a className="legal-back legal-back-bottom" href={homeHref} onClick={() => markPageSlide('back')}>
           {page.back}
         </a>
       </article>
