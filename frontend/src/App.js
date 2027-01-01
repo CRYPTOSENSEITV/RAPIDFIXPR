@@ -602,6 +602,10 @@ function App() {
               src="/images/services-tools.jpg"
               alt={T.services.imgAlt}
               className="services-banner-photo"
+              width="1024"
+              height="1024"
+              loading="lazy"
+              decoding="async"
             />
             <div className="services-hero-overlay"></div>
           </div>
@@ -645,6 +649,10 @@ function App() {
                   src="/images/service-action.jpg"
                   alt={T.diff.imgAlt}
                   className="diff-photo"
+                  width="800"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
                   data-testid="diff-photo"
                 />
               </div>
@@ -672,6 +680,10 @@ function App() {
                   src="/images/about-team.jpg"
                   alt={T.about.imgAlt}
                   className="about-photo"
+                  width="800"
+                  height="800"
+                  loading="lazy"
+                  decoding="async"
                   data-testid="about-photo"
                 />
               </div>

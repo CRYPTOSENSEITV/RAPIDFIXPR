@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#0D3B4F" />
+        <title>Página no encontrada | RapidFix PR</title>
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <style>
+            @font-face {
+                font-family: 'Bebas Neue';
+                font-style: normal;
+                font-weight: 400;
+                font-display: swap;
+                src: url('/fonts/bebas-neue-latin.woff2') format('woff2');
+            }
+            @font-face {
+                font-family: 'DM Sans';
+                font-style: normal;
+                font-weight: 100 1000;
+                font-display: swap;
+                src: url('/fonts/dm-sans-latin.woff2') format('woff2');
+            }
+            :root {
+                --rf-storm: #0D3B4F;
+                --rf-flame: #E85D26;
+                --rf-flame-bg: #B8441A;
+                --rf-sun: #F5A623;
+                --rf-white: #FAFAF8;
+                --rf-ocean: #0A5E73;
+            }
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+                min-height: 100vh;
+                font-family: 'DM Sans', 'Segoe UI', sans-serif;
+                background: var(--rf-storm);
+                color: var(--rf-white);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 32px 20px;
+            }
+            main {
+                width: min(100%, 560px);
+                text-align: center;
+            }
+            .logo {
+                display: inline-flex;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 28px;
+                color: inherit;
+                text-decoration: none;
+            }
+            .logo img {
+                width: 56px;
+                height: 56px;
+                display: block;
+            }
+            .wordmark {
+                font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+                font-size: 36px;
+                letter-spacing: 3px;
+                line-height: 1;
+            }
+            .wordmark .fix { color: var(--rf-flame); }
+            .code {
+                font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+                font-size: 96px;
+                letter-spacing: 4px;
+                line-height: 0.9;
+                color: var(--rf-sun);
+                margin-bottom: 12px;
+            }
+            h1 {
+                font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+                font-size: 36px;
+                letter-spacing: 1px;
+                font-weight: 400;
+                margin-bottom: 12px;
+            }
+            p {
+                font-size: 16px;
+                line-height: 1.6;
+                color: rgba(250, 250, 248, 0.9);
+                margin-bottom: 10px;
+            }
+            .en {
+                color: rgba(250, 250, 248, 0.72);
+                margin-bottom: 28px;
+            }
+            .actions {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+            a.btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                min-height: 48px;
+                padding: 12px 20px;
+                font-family: 'Bebas Neue', 'Arial Narrow', sans-serif;
+                font-size: 20px;
+                letter-spacing: 1.5px;
+                text-decoration: none;
+            }
+            .home {
+                background: var(--rf-flame-bg);
+                color: var(--rf-white);
+            }
+            .phone, .whatsapp {
+                border: 2px solid rgba(250, 250, 248, 0.4);
+                color: var(--rf-white);
+            }
+            a:focus-visible {
+                outline: 3px solid var(--rf-sun);
+                outline-offset: 4px;
+            }
+            @media (min-width: 640px) {
+                .actions { flex-direction: row; justify-content: center; }
+                a.btn { min-width: 150px; }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <a class="logo" href="/" aria-label="RapidFix PR inicio">
+                <img src="/favicon.svg" width="56" height="56" alt="" />
+                <span class="wordmark"><span>RAPID</span><span class="fix">FIX</span></span>
+            </a>
+            <p class="code">404</p>
+            <h1>Página no encontrada</h1>
+            <p>Esa dirección no existe en RapidFix PR. Vuelve al inicio o llámanos si necesitas un plomero.</p>
+            <p class="en" lang="en">This page was not found. Go back home or call RapidFix PR.</p>
+            <div class="actions">
+                <a class="btn home" href="/">Volver al inicio</a>
+                <a class="btn phone" href="tel:9392688367">939-268-8367</a>
+                <a class="btn whatsapp" href="https://wa.me/19392688367">WhatsApp</a>
+            </div>
+        </main>
+    </body>
+</html>

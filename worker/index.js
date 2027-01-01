@@ -1,4 +1,12 @@
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+const SITE_ORIGIN = "https://rapidfixpr.com";
+const SPA_ROUTES = new Set(["/", "/privacidad", "/privacy", "/terminos", "/terms"]);
+const LEGAL_LANG = {
+  "/privacidad": "es",
+  "/privacy": "en",
+  "/terminos": "es",
+  "/terms": "en",
+};
 
 function firstHeaderValue(value) {
   return value ? value.split(",")[0].trim().toLowerCase() : "";
@@ -36,6 +44,59 @@ function isLocalPreview(request, url) {
   return isLoopbackAddress(request.headers.get("cf-connecting-ip"));
 }
 
+function normalizePath(pathname) {
+  const trimmed = (pathname || "/").replace(/\/+$/, "");
+  return trimmed === "" ? "/" : trimmed;
+}
+
+function isSpaRoute(pathname) {
+  return SPA_ROUTES.has(normalizePath(pathname));
+}
+
+function looksLikeSpaFallback(response) {
+  if (response.status === 404) return true;
+  const contentType = (response.headers.get("content-type") || "").toLowerCase();
+  // With SPA handling, a missing path is rewritten to index.html.
+  // Known routes are handled before this check. Real files keep their own type.
+  return contentType.includes("text/html");
+}
+
+function rewriteLegalHtml(response, pathname) {
+  const path = normalizePath(pathname);
+  const lang = LEGAL_LANG[path];
+  if (!lang) return response;
+
+  const canonical = `${SITE_ORIGIN}${path}`;
+  return new HTMLRewriter()
+    .on("html", {
+      element(element) {
+        element.setAttribute("lang", lang);
+      },
+    })
+    .on('link[rel="canonical"]', {
+      element(element) {
+        element.setAttribute("href", canonical);
+      },
+    })
+    .on('meta[property="og:url"]', {
+      element(element) {
+        element.setAttribute("content", canonical);
+      },
+    })
+    .transform(response);
+}
+
+async function notFoundResponse(request, env) {
+  const page = await env.ASSETS.fetch(new URL("/404.html", request.url));
+  const headers = new Headers(page.headers);
+  headers.set("content-type", "text/html; charset=utf-8");
+  return new Response(page.body, {
+    status: 404,
+    statusText: "Not Found",
+    headers,
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -46,6 +107,15 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
 
-    return env.ASSETS.fetch(request);
+    if (isSpaRoute(url.pathname)) {
+      const page = await env.ASSETS.fetch(request);
+      return rewriteLegalHtml(page, url.pathname);
+    }
+
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (looksLikeSpaFallback(assetResponse)) {
+      return notFoundResponse(request, env);
+    }
+    return assetResponse;
   },
 };
