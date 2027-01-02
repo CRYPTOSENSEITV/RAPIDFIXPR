@@ -7,6 +7,26 @@ const LEGAL_LANG = {
   "/terminos": "es",
   "/terms": "en",
 };
+const LEGAL_META = {
+  "/privacidad": {
+    title: "Política de privacidad | Rapidfix PR LLC.",
+    description:
+      "Cómo Rapidfix PR LLC. trata la información en este sitio: sin formularios, con Cloudflare Web Analytics y sin cookies.",
+  },
+  "/privacy": {
+    title: "Privacy policy | Rapidfix PR LLC.",
+    description:
+      "How Rapidfix PR LLC. handles information on this site. No forms, Cloudflare Web Analytics, and no cookies.",
+  },
+  "/terminos": {
+    title: "Términos de servicio | Rapidfix PR LLC.",
+    description: "Términos de plomería y reparaciones de Rapidfix PR LLC. en Puerto Rico.",
+  },
+  "/terms": {
+    title: "Terms of service | Rapidfix PR LLC.",
+    description: "Plumbing and repair terms for Rapidfix PR LLC. in Puerto Rico.",
+  },
+};
 
 function firstHeaderValue(value) {
   return value ? value.split(",")[0].trim().toLowerCase() : "";
@@ -67,10 +87,41 @@ function rewriteLegalHtml(response, pathname) {
   if (!lang) return response;
 
   const canonical = `${SITE_ORIGIN}${path}`;
+  const meta = LEGAL_META[path];
   return new HTMLRewriter()
     .on("html", {
       element(element) {
         element.setAttribute("lang", lang);
+      },
+    })
+    .on("title", {
+      element(element) {
+        element.setInnerContent(meta.title);
+      },
+    })
+    .on('meta[name="description"]', {
+      element(element) {
+        element.setAttribute("content", meta.description);
+      },
+    })
+    .on('meta[property="og:title"]', {
+      element(element) {
+        element.setAttribute("content", meta.title);
+      },
+    })
+    .on('meta[property="og:description"]', {
+      element(element) {
+        element.setAttribute("content", meta.description);
+      },
+    })
+    .on('meta[name="twitter:title"]', {
+      element(element) {
+        element.setAttribute("content", meta.title);
+      },
+    })
+    .on('meta[name="twitter:description"]', {
+      element(element) {
+        element.setAttribute("content", meta.description);
       },
     })
     .on('link[rel="canonical"]', {
