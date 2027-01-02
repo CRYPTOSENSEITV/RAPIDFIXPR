@@ -2,7 +2,8 @@ export const CONTACT_EMAIL = 'rapidfixpr@icloud.com';
 export const LEGAL_NAME = 'Rapidfix PR LLC.';
 export const MAILING_ADDRESS = 'PO BOX 366872, San Juan, PR 00936';
 
-const updated = '2026-12-15';
+const privacyUpdated = '2027-01-01';
+const termsUpdated = '2026-12-15';
 
 export const legalCopy = {
   privacy: {
@@ -12,7 +13,7 @@ export const legalCopy = {
       metaDescription: 'Cómo Rapidfix PR LLC. trata la información en este sitio: sin formularios, con Cloudflare Web Analytics y sin cookies.',
       overline: 'Legal',
       back: 'Volver al inicio',
-      updated: `Última actualización: ${updated}`,
+      updated: `Última actualización: ${privacyUpdated}`,
       intro: [
         `${LEGAL_NAME} te explica aquí, en palabras simples, qué pasa con la información cuando visitas este sitio.`,
       ],
@@ -64,7 +65,7 @@ export const legalCopy = {
       metaDescription: 'How Rapidfix PR LLC. handles information on this site. No forms, Cloudflare Web Analytics, and no cookies.',
       overline: 'Legal',
       back: 'Back to home',
-      updated: `Last updated: ${updated}`,
+      updated: `Last updated: ${privacyUpdated}`,
       intro: [
         `${LEGAL_NAME} explains here, in plain words, what happens to information when you visit this site.`,
       ],
@@ -118,7 +119,7 @@ export const legalCopy = {
       metaDescription: 'Términos de plomería y reparaciones de Rapidfix PR LLC. en Puerto Rico.',
       overline: 'Legal',
       back: 'Volver al inicio',
-      updated: `Última actualización: ${updated}`,
+      updated: `Última actualización: ${termsUpdated}`,
       intro: [
         `Estos términos aplican cuando contratas a ${LEGAL_NAME} para plomería y reparaciones en Puerto Rico.`,
       ],
@@ -178,7 +179,7 @@ export const legalCopy = {
       metaDescription: 'Plumbing and repair terms for Rapidfix PR LLC. in Puerto Rico.',
       overline: 'Legal',
       back: 'Back to home',
-      updated: `Last updated: ${updated}`,
+      updated: `Last updated: ${termsUpdated}`,
       intro: [
         `These terms apply when you hire ${LEGAL_NAME} for plumbing and repairs in Puerto Rico.`,
       ],
