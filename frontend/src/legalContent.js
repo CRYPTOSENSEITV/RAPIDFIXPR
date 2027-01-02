@@ -9,7 +9,7 @@ export const legalCopy = {
     es: {
       title: 'Política de privacidad',
       metaTitle: 'Política de privacidad | Rapidfix PR LLC.',
-      metaDescription: 'Cómo Rapidfix PR LLC. trata la información en este sitio: sin formularios, sin analítica y sin cookies.',
+      metaDescription: 'Cómo Rapidfix PR LLC. trata la información en este sitio: sin formularios, con Cloudflare Web Analytics y sin cookies.',
       overline: 'Legal',
       back: 'Volver al inicio',
       updated: `Última actualización: ${updated}`,
@@ -21,7 +21,7 @@ export const legalCopy = {
           heading: 'Qué recoge este sitio',
           paragraphs: [
             'Este sitio no recoge datos personales a través de formularios. No hay formularios que llenar.',
-            'No usamos analítica. No armamos un perfil tuyo por visitar la página.',
+            'Este sitio usa Cloudflare Web Analytics, un servicio centrado en la privacidad que no usa cookies y no rastrea visitantes entre sitios, para contar visitas agregadas.',
           ],
         },
         {
@@ -44,7 +44,7 @@ export const legalCopy = {
           ],
           list: [
             `WhatsApp y Meta. Si tocas WhatsApp, sales de este sitio. Meta, la empresa detrás de WhatsApp, recibe esa conversación según sus propias reglas. ${LEGAL_NAME} usa el mensaje solo para responder y hacer el trabajo.`,
-            'Vercel. Este sitio está alojado en Vercel. Vercel puede guardar registros técnicos, como la dirección IP, el navegador, la hora y la página pedida, para operar y proteger el sitio.',
+            'Cloudflare. Este sitio está alojado en Cloudflare. Cloudflare puede guardar registros técnicos, como la dirección IP, el navegador, la hora y la página pedida, para operar y proteger el sitio.',
             'Amazon CloudFront. Los videos de fondo se sirven desde CloudFront. Tu navegador pide esos videos directamente a esa red.',
           ],
         },
@@ -61,7 +61,7 @@ export const legalCopy = {
     en: {
       title: 'Privacy policy',
       metaTitle: 'Privacy policy | Rapidfix PR LLC.',
-      metaDescription: 'How Rapidfix PR LLC. handles information on this site. No forms, no analytics, and no cookies.',
+      metaDescription: 'How Rapidfix PR LLC. handles information on this site. No forms, Cloudflare Web Analytics, and no cookies.',
       overline: 'Legal',
       back: 'Back to home',
       updated: `Last updated: ${updated}`,
@@ -73,7 +73,7 @@ export const legalCopy = {
           heading: 'What this site collects',
           paragraphs: [
             'This site does not collect personal data through forms. There are no forms to fill out.',
-            'We do not use analytics. We do not build a profile of you because you visited the page.',
+            'This site uses Cloudflare Web Analytics, a privacy-first service that does not use cookies and does not track visitors across sites, to count aggregate visits.',
           ],
         },
         {
@@ -96,7 +96,7 @@ export const legalCopy = {
           ],
           list: [
             `WhatsApp and Meta. If you tap WhatsApp, you leave this site. Meta, the company behind WhatsApp, receives that conversation under its own rules. ${LEGAL_NAME} uses the message only to answer you and do the work.`,
-            'Vercel. This site is hosted on Vercel. Vercel may keep technical logs, such as IP address, browser, time, and the page requested, to run and protect the site.',
+            'Cloudflare. This site is hosted on Cloudflare. Cloudflare may keep technical logs, such as IP address, browser, time, and the page requested, to run and protect the site.',
             'Amazon CloudFront. The background videos are served from CloudFront. Your browser requests those videos directly from that network.',
           ],
         },
